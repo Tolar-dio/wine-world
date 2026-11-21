@@ -309,6 +309,7 @@ async function setBase(mode, opts = {}) {
 /* relief shading: a raster-dem source of its own (3D terrain uses another, as MapLibre recommends) */
 function ensureDem() {
   if (map.getSource('dem-shade')) return;
+  if (!MT() && window.VM && VM.registerTerrainProtocol) VM.registerTerrainProtocol();
   /* depth packs (modules/60_depth.js) register a vmterrain:// protocol that serves their lidar/DTM tiles inside
      a region and the 30 m Terrarium outside; maxzoom 16 lets high-res pack tiles be requested while the fallback
      overzooms the z15 Terrarium just as the old maxzoom-14/15 sources did. */

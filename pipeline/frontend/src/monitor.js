@@ -31,6 +31,10 @@
     } catch (e) { /* the map may be mid-teardown */ }
     return t;
   };
+  const IGNORE = ['ResizeObserver loop', 'AbortError', 'The operation was aborted', 'The user aborted a request',
+    'Load failed', 'Failed to fetch', 'NetworkError when attempting to fetch resource', 'Network request failed',
+    'The network connection was lost', 'cancelled'];
+  const DENY = [/^chrome-extension:/, /^moz-extension:/, /^safari-(web-)?extension:/, /^webkit-masked-url:/];
   S.init({
     dsn: 'https://bc8806445287b9e25e9c176964bdbe11@o4512381194207232.ingest.us.sentry.io/4512415316705280',
     release: 'vitis-mundi@' + ((window.__VM_BUILD && window.__VM_BUILD.rel) || 'dev'),
@@ -46,9 +50,8 @@
       S.breadcrumbsIntegration({ console: true, dom: true, fetch: true, xhr: true, history: true })],
     tracesSampleRate: 0,
     maxBreadcrumbs: 40,
-    ignoreErrors: ['ResizeObserver loop', 'AbortError', 'The operation was aborted', 'The user aborted a request',
-      'Load failed', 'Failed to fetch', 'NetworkError when attempting to fetch resource', 'Network request failed'],
-    denyUrls: [/^chrome-extension:/, /^moz-extension:/, /^safari-(web-)?extension:/, /^webkit-masked-url:/],
+    ignoreErrors: IGNORE,
+    denyUrls: DENY,
     beforeBreadcrumb(b) {
       if (b.category === 'console' && b.level !== 'error' && b.level !== 'warning') return null;
       if (b.data) for (const k of ['url', 'from', 'to']) if (typeof b.data[k] === 'string') b.data[k] = strip(b.data[k]);
@@ -56,6 +59,13 @@
       return b;
     },
     beforeSend(e) {
+      /* ignoreErrors and denyUrls live in a default integration that is off here (defaultIntegrations: false keeps
+         only what is listed), so they are applied by hand: a phone losing signal is not a bug */
+      const ex = (e.exception && e.exception.values) || [];
+      const text = [e.message || ''].concat(ex.map(x => (x.type || '') + ': ' + (x.value || ''))).join('\n');
+      if (IGNORE.some(s => text.includes(s))) return null;
+      const frames = ex.flatMap(x => (x.stacktrace && x.stacktrace.frames) || []);
+      if (frames.some(f => DENY.some(r => r.test(f.filename || f.abs_path || '')))) return null;
       if (++sent > 25) return null;
       delete e.user;
       e.request = e.request || {};

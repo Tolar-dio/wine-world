@@ -6,7 +6,9 @@
    terrain and the existing basemaps stay in place. */
 (function () {
   'use strict';
-  if (typeof VM === 'undefined' || typeof maplibregl === 'undefined') return;
+  /* no check for maplibregl here: since MapLibre 6 it arrives as a module script, after this file has run; it is
+     used only from map:ready on */
+  if (typeof VM === 'undefined') return;
   const GH = () => VM.mode === 'gh';
   if (!GH()) return;
 
@@ -298,6 +300,10 @@
     } catch (e) { console.warn('[depth] index', e); }
   }
 
+  /* v2_map.js creates the DEM sources (relief shading, 3D) on map:ready before this module's init runs; it calls
+     this first so no terrain tile is requested before the vmterrain protocol exists (MapLibre 6 fails such tiles
+     for good instead of picking the protocol up on a later request) */
+  VM.registerTerrainProtocol = registerTerrainProtocol;
   VM.on('map:ready', () => { try { init(); } catch (e) { console.warn('[depth]', e); } });
 
   /* a one-line note in appellation profiles when a pack exists */

@@ -22,7 +22,7 @@ ROOT = Path(os.environ.get("VITIS_ROOT", "/home/claude/winesite"))
 SRC = ROOT / "frontend" / "src"
 SITE = ROOT / "site"
 OUT = SITE / "index.html"
-MAPLIBRE = "5.24.0"
+MAPLIBRE = "6.19.0"   # ESM-only since 6.0: loaded as a module that sets window.maplibregl before boot
 
 
 PBF_SRC = ROOT / "work" / "fonts_pbf"      # glyph PBFs built by scripts/fonts_build.js (kept out of site/)
@@ -142,7 +142,9 @@ def build(out=OUT, extra_files=(), wrap=False, mode="artifact"):
         head
         + "<style>\n/* maplibre-gl@" + MAPLIBRE + " */\n" + css_ml.strip() + "\n/* Vitis Mundi */\n" + css + "</style>\n"
         + body
-        + f'<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@{MAPLIBRE}/dist/maplibre-gl.js"></script>\n'
+        # module scripts run before DOMContentLoaded, and boot.js waits for it, so the map library is in place first;
+        # MapLibre 6 starts its workers from the CDN itself (a same-origin blob that imports the worker module)
+        + f'<script type="module">import * as maplibregl from "https://cdn.jsdelivr.net/npm/maplibre-gl@{MAPLIBRE}/dist/maplibre-gl.mjs"; window.maplibregl = maplibregl;</script>\n'
         + (f'<script src="https://cdn.jsdelivr.net/npm/pmtiles@{PMTILES}/dist/pmtiles.js"></script>\n' if mode == "gh" else "")
         + "<script>window.__VM_MANIFEST=" + man + ";window.__VM_BUILD={mode:'" + mode + "',tiles:'" + tiles_hash()
         + "',rel:'" + hashlib.sha1("".join(scripts).encode("utf-8")).hexdigest()[:10] + "'};</script>\n"

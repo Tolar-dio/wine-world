@@ -329,10 +329,9 @@ function initMap() {
   map.on('webglcontextrestored', () => {
     try { repaintAll(); if (S.sel) stateSet(S.sel, { sel: true }); } catch (e) { console.warn('[map] restore', e.message); }
   });
-  map.on('styleimagemissing', e => {
-    if (!/^k-/.test(e.id)) return;
-    addIcons();
-  });
+  /* site icons are drawn on demand (MapLibre 6: a resolver; the styleimagemissing event only notifies now) */
+  if (map.setMissingStyleImageResolver) map.setMissingStyleImageResolver(id => { if (/^k-/.test(id)) addIcons(); });
+  else map.on('styleimagemissing', e => { if (/^k-/.test(e.id)) addIcons(); });
   map.once('load', onMapLoad);
   return map;
 }
