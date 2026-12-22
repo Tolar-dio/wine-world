@@ -1383,7 +1383,7 @@ function bindSearch() {
 
 /* ---------- boot ---------- */
 function bindChrome() {
-  $$('.views button:not([data-vm])').forEach(b => b.addEventListener('click', () => {
+  $$('.views button[data-view]:not([data-vm])').forEach(b => b.addEventListener('click', () => {
     if (APP.view === b.dataset.view && !$('#sheet').hidden && location.hash.slice(1) === b.dataset.view) { closeSheet(); return; }
     APP._opts = {}; APP.nav(b.dataset.view);
   }));
