@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Vitis Mundi</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="description" content="An interactive globe atlas of the world's wine appellations, their boundaries, climate, grapes and history.">
@@ -2378,7 +2378,7 @@ li.ag-off { display: none !important; }
 </div>
 <script type="module">import * as maplibregl from "https://cdn.jsdelivr.net/npm/maplibre-gl@6.19.0/dist/maplibre-gl.mjs"; window.maplibregl = maplibregl;</script>
 <script src="https://cdn.jsdelivr.net/npm/pmtiles@3.2.1/dist/pmtiles.js"></script>
-<script>window.__VM_MANIFEST={"files":["data/ageing/profiles.json","data/ageing/vintages.json","data/base/admin1_lines.geojson","data/base/countries.geojson","data/base/countries_low.geojson","data/base/country_labels.geojson","data/base/lakes.geojson","data/base/places.geojson","data/base/rivers.geojson","data/content/al.json","data/content/am.json","data/content/ar.json","data/content/at.json","data/content/at_fine.json","data/content/au.json","data/content/az.json","data/content/ba.json","data/content/be.json","data/content/bg.json","data/content/bo.json","data/content/br.json","data/content/ca.json","data/content/ch.json","data/content/cl.json","data/content/cn.json","data/content/co.json","data/content/cv.json","data/content/cy.json","data/content/cz.json","data/content/de.json","data/content/de_fine.json","data/content/dk.json","data/content/dz.json","data/content/ec.json","data/content/eg.json","data/content/es.json","data/content/es_fine.json","data/content/et.json","data/content/fr.json","data/content/fr_fine.json","data/content/gb.json","data/content/ge.json","data/content/global/glossary.json","data/content/global/grapes.json","data/content/global/soils.json","data/content/global/systems.json","data/content/global/timeline.json","data/content/gr.json","data/content/hr.json","data/content/hu.json","data/content/id.json","data/content/il.json","data/content/in.json","data/content/iq.json","data/content/ir.json","data/content/it.json","data/content/it_fine.json","data/content/jo.json","data/content/jp.json","data/content/ke.json","data/content/kg.json","data/content/kh.json","data/content/kr.json","data/content/kz.json","data/content/lb.json","data/content/lu.json","data/content/ly.json","data/content/ma.json","data/content/md.json","data/content/me.json","data/content/mg.json","data/content/mk.json","data/content/mm.json","data/content/mt.json","data/content/mx.json","data/content/na.json","data/content/nl.json","data/content/no.json","data/content/nz.json","data/content/pe.json","data/content/pl.json","data/content/ps.json","data/content/pt.json","data/content/py.json","data/content/ro.json","data/content/rs.json","data/content/ru.json","data/content/se.json","data/content/si.json","data/content/sk.json","data/content/sy.json","data/content/th.json","data/content/tj.json","data/content/tm.json","data/content/tn.json","data/content/tr.json","data/content/tw.json","data/content/tz.json","data/content/ua.json","data/content/us.json","data/content/uy.json","data/content/uz.json","data/content/ve.json","data/content/vn.json","data/content/xk.json","data/content/za.json","data/content/zw.json","data/depth/credits.json","data/depth/fr-medoc/buildings.geojson","data/depth/fr-medoc/chunks.json","data/depth/fr-medoc/vineyards.geojson","data/depth/index.json","data/depth/it-barolo/vineyards.geojson","data/depth/it-chianti-classico/buildings.geojson","data/depth/it-chianti-classico/vineyards.geojson","data/depth/region-fr-southern-rhone/buildings.geojson","data/depth/region-fr-southern-rhone/vineyards.geojson","data/depth/remote.json","data/depth/us-napa-valley/buildings.geojson","data/depth/us-napa-valley/vineyards.geojson","data/depth/us-sonoma-valley/buildings.geojson","data/depth/us-sonoma-valley/vineyards.geojson","data/geo/_climate.json","data/geo/_climrefs.json","data/geo/_countries.json","data/geo/_extra_points.geojson","data/geo/_idx_core.json","data/geo/_idx_fine.json","data/geo/_index.json","data/geo/_overview.geojson","data/geo/_regions.geojson","data/geo/_sites.geojson","data/geo/_varieties.json","data/geo/ar.geojson","data/geo/at.geojson","data/geo/at_fine.geojson","data/geo/au.geojson","data/geo/be.geojson","data/geo/bg.geojson","data/geo/br.geojson","data/geo/ca.geojson","data/geo/ch.geojson","data/geo/cl.geojson","data/geo/cy.geojson","data/geo/cz.geojson","data/geo/de.geojson","data/geo/de_fine.geojson","data/geo/dk.geojson","data/geo/es.geojson","data/geo/es_fine.geojson","data/geo/fr.geojson","data/geo/fr_fine.geojson","data/geo/gb.geojson","data/geo/gr.geojson","data/geo/hr.geojson","data/geo/hu.geojson","data/geo/it.geojson","data/geo/it_fine.geojson","data/geo/jp.geojson","data/geo/lu.geojson","data/geo/md.geojson","data/geo/mt.geojson","data/geo/nl.geojson","data/geo/nz.geojson","data/geo/pt.geojson","data/geo/ro.geojson","data/geo/si.geojson","data/geo/sk.geojson","data/geo/us.geojson","data/geo/uy.geojson","data/geo/za.geojson","data/guides/_index.json","data/guides/bordeaux.json","data/guides/burgundy.json","data/guides/champagne.json","data/guides/mosel.json","data/guides/napa-sonoma.json","data/guides/new-zealand.json","data/guides/piedmont.json","data/guides/pinot-noir.json","data/guides/rioja.json","data/guides/southern-rhone.json","data/guides/start-here.json","data/guides/syrah.json","data/guides/tuscany.json","data/guides/wines-long-road.json","data/map/cover.json","data/map/journeys.json","data/meta.json","data/photos/_global.json","data/photos/al.json","data/photos/am.json","data/photos/ar.json","data/photos/at.json","data/photos/au.json","data/photos/az.json","data/photos/ba.json","data/photos/be.json","data/photos/bg.json","data/photos/bo.json","data/photos/br.json","data/photos/ca.json","data/photos/ch.json","data/photos/cl.json","data/photos/cn.json","data/photos/co.json","data/photos/cv.json","data/photos/cy.json","data/photos/cz.json","data/photos/de.json","data/photos/dk.json","data/photos/eg.json","data/photos/es.json","data/photos/fr.json","data/photos/gb.json","data/photos/ge.json","data/photos/gr.json","data/photos/hr.json","data/photos/hu.json","data/photos/id.json","data/photos/il.json","data/photos/in.json","data/photos/iq.json","data/photos/ir.json","data/photos/it.json","data/photos/jo.json","data/photos/jp.json","data/photos/lb.json","data/photos/lu.json","data/photos/ly.json","data/photos/ma.json","data/photos/md.json","data/photos/me.json","data/photos/mg.json","data/photos/mk.json","data/photos/mm.json","data/photos/mt.json","data/photos/mx.json","data/photos/nl.json","data/photos/nz.json","data/photos/pe.json","data/photos/pl.json","data/photos/pt.json","data/photos/ro.json","data/photos/rs.json","data/photos/ru.json","data/photos/se.json","data/photos/si.json","data/photos/sk.json","data/photos/sy.json","data/photos/th.json","data/photos/tj.json","data/photos/tn.json","data/photos/tr.json","data/photos/tw.json","data/photos/ua.json","data/photos/us.json","data/photos/uy.json","data/photos/uz.json","data/photos/vn.json","data/photos/xk.json","data/photos/za.json","data/regs/ar.json","data/regs/at.json","data/regs/au.json","data/regs/br.json","data/regs/ca.json","data/regs/ch.json","data/regs/cl.json","data/regs/cn.json","data/regs/cy.json","data/regs/de.json","data/regs/es.json","data/regs/fr.json","data/regs/gb.json","data/regs/ge.json","data/regs/gr.json","data/regs/hr.json","data/regs/hu.json","data/regs/it.json","data/regs/jp.json","data/regs/md.json","data/regs/nz.json","data/regs/pt.json","data/regs/si.json","data/regs/us.json","data/regs/uy.json","data/regs/za.json","data/study/decks.json","data/study/tasting.json","data/tiles/app.pmtiles","data/tiles/base.pmtiles","data/tiles/fine.pmtiles","data/tiles/props/app-ar.json","data/tiles/props/app-at.json","data/tiles/props/app-au.json","data/tiles/props/app-be.json","data/tiles/props/app-bg.json","data/tiles/props/app-br.json","data/tiles/props/app-ca.json","data/tiles/props/app-ch.json","data/tiles/props/app-cl.json","data/tiles/props/app-cy.json","data/tiles/props/app-cz.json","data/tiles/props/app-de.json","data/tiles/props/app-dk.json","data/tiles/props/app-es.json","data/tiles/props/app-fr.json","data/tiles/props/app-gb.json","data/tiles/props/app-gr.json","data/tiles/props/app-hr.json","data/tiles/props/app-hu.json","data/tiles/props/app-it.json","data/tiles/props/app-jp.json","data/tiles/props/app-lu.json","data/tiles/props/app-md.json","data/tiles/props/app-mt.json","data/tiles/props/app-nl.json","data/tiles/props/app-nz.json","data/tiles/props/app-pt.json","data/tiles/props/app-ro.json","data/tiles/props/app-si.json","data/tiles/props/app-sk.json","data/tiles/props/app-us.json","data/tiles/props/app-uy.json","data/tiles/props/app-za.json","data/tiles/props/fine-at.json","data/tiles/props/fine-de.json","data/tiles/props/fine-es.json","data/tiles/props/fine-fr.json","data/tiles/props/fine-it.json","data/topo/_attrs.json","data/topo/_sites.json","data/topo/ar.json","data/topo/at.json","data/topo/au.json","data/topo/be.json","data/topo/bg.json","data/topo/br.json","data/topo/ca.json","data/topo/ch.json","data/topo/cl.json","data/topo/cy.json","data/topo/cz.json","data/topo/de.json","data/topo/dk.json","data/topo/es.json","data/topo/fr.json","data/topo/gb.json","data/topo/gr.json","data/topo/hr.json","data/topo/hu.json","data/topo/it.json","data/topo/jp.json","data/topo/lu.json","data/topo/md.json","data/topo/mt.json","data/topo/nl.json","data/topo/nz.json","data/topo/pt.json","data/topo/ro.json","data/topo/si.json","data/topo/sk.json","data/topo/us.json","data/topo/uy.json","data/topo/za.json","data/vintage/_drift.json","data/vintage/_events.json","data/vintage/_sites.json","data/vintage/al.json","data/vintage/am.json","data/vintage/ar.json","data/vintage/at.json","data/vintage/au.json","data/vintage/ba.json","data/vintage/be.json","data/vintage/bg.json","data/vintage/bo.json","data/vintage/br.json","data/vintage/ca.json","data/vintage/ch.json","data/vintage/cl.json","data/vintage/cn.json","data/vintage/cv.json","data/vintage/cy.json","data/vintage/cz.json","data/vintage/de.json","data/vintage/dk.json","data/vintage/dz.json","data/vintage/es.json","data/vintage/fr.json","data/vintage/gb.json","data/vintage/ge.json","data/vintage/gr.json","data/vintage/hr.json","data/vintage/hu.json","data/vintage/il.json","data/vintage/in.json","data/vintage/it.json","data/vintage/jp.json","data/vintage/lb.json","data/vintage/lu.json","data/vintage/ma.json","data/vintage/md.json","data/vintage/me.json","data/vintage/mk.json","data/vintage/mt.json","data/vintage/mx.json","data/vintage/nl.json","data/vintage/nz.json","data/vintage/pe.json","data/vintage/pl.json","data/vintage/pt.json","data/vintage/ro.json","data/vintage/rs.json","data/vintage/ru.json","data/vintage/se.json","data/vintage/si.json","data/vintage/sk.json","data/vintage/th.json","data/vintage/tn.json","data/vintage/tr.json","data/vintage/ua.json","data/vintage/us.json","data/vintage/uy.json","data/vintage/xk.json","data/vintage/za.json"],"glyphs":{"atlas-italic":[0,256,512,7680,8192],"atlas-regular":[0,256,512,7680,8192],"atlas-sc":[0,256,512,7680,8192]}};window.__VM_BUILD={mode:'gh',tiles:'13ffed56',rel:'da8cd93773'};</script>
+<script>window.__VM_MANIFEST={"files":["data/ageing/profiles.json","data/ageing/vintages.json","data/base/admin1_lines.geojson","data/base/countries.geojson","data/base/countries_low.geojson","data/base/country_labels.geojson","data/base/lakes.geojson","data/base/places.geojson","data/base/rivers.geojson","data/content/al.json","data/content/am.json","data/content/ar.json","data/content/at.json","data/content/at_fine.json","data/content/au.json","data/content/az.json","data/content/ba.json","data/content/be.json","data/content/bg.json","data/content/bo.json","data/content/br.json","data/content/ca.json","data/content/ch.json","data/content/cl.json","data/content/cn.json","data/content/co.json","data/content/cv.json","data/content/cy.json","data/content/cz.json","data/content/de.json","data/content/de_fine.json","data/content/dk.json","data/content/dz.json","data/content/ec.json","data/content/eg.json","data/content/es.json","data/content/es_fine.json","data/content/et.json","data/content/fr.json","data/content/fr_fine.json","data/content/gb.json","data/content/ge.json","data/content/global/glossary.json","data/content/global/grapes.json","data/content/global/soils.json","data/content/global/systems.json","data/content/global/timeline.json","data/content/gr.json","data/content/hr.json","data/content/hu.json","data/content/id.json","data/content/il.json","data/content/in.json","data/content/iq.json","data/content/ir.json","data/content/it.json","data/content/it_fine.json","data/content/jo.json","data/content/jp.json","data/content/ke.json","data/content/kg.json","data/content/kh.json","data/content/kr.json","data/content/kz.json","data/content/lb.json","data/content/lu.json","data/content/ly.json","data/content/ma.json","data/content/md.json","data/content/me.json","data/content/mg.json","data/content/mk.json","data/content/mm.json","data/content/mt.json","data/content/mx.json","data/content/na.json","data/content/nl.json","data/content/no.json","data/content/nz.json","data/content/pe.json","data/content/pl.json","data/content/ps.json","data/content/pt.json","data/content/py.json","data/content/ro.json","data/content/rs.json","data/content/ru.json","data/content/se.json","data/content/si.json","data/content/sk.json","data/content/sy.json","data/content/th.json","data/content/tj.json","data/content/tm.json","data/content/tn.json","data/content/tr.json","data/content/tw.json","data/content/tz.json","data/content/ua.json","data/content/us.json","data/content/uy.json","data/content/uz.json","data/content/ve.json","data/content/vn.json","data/content/xk.json","data/content/za.json","data/content/zw.json","data/depth/credits.json","data/depth/fr-medoc/buildings.geojson","data/depth/fr-medoc/chunks.json","data/depth/fr-medoc/vineyards.geojson","data/depth/index.json","data/depth/it-barolo/vineyards.geojson","data/depth/it-chianti-classico/buildings.geojson","data/depth/it-chianti-classico/vineyards.geojson","data/depth/region-fr-southern-rhone/buildings.geojson","data/depth/region-fr-southern-rhone/vineyards.geojson","data/depth/remote.json","data/depth/us-napa-valley/buildings.geojson","data/depth/us-napa-valley/vineyards.geojson","data/depth/us-sonoma-valley/buildings.geojson","data/depth/us-sonoma-valley/vineyards.geojson","data/geo/_climate.json","data/geo/_climrefs.json","data/geo/_countries.json","data/geo/_extra_points.geojson","data/geo/_idx_core.json","data/geo/_idx_fine.json","data/geo/_index.json","data/geo/_overview.geojson","data/geo/_rank.json","data/geo/_regions.geojson","data/geo/_sites.geojson","data/geo/_varieties.json","data/geo/ar.geojson","data/geo/at.geojson","data/geo/at_fine.geojson","data/geo/au.geojson","data/geo/be.geojson","data/geo/bg.geojson","data/geo/br.geojson","data/geo/ca.geojson","data/geo/ch.geojson","data/geo/cl.geojson","data/geo/cy.geojson","data/geo/cz.geojson","data/geo/de.geojson","data/geo/de_fine.geojson","data/geo/dk.geojson","data/geo/es.geojson","data/geo/es_fine.geojson","data/geo/fr.geojson","data/geo/fr_fine.geojson","data/geo/gb.geojson","data/geo/gr.geojson","data/geo/hr.geojson","data/geo/hu.geojson","data/geo/it.geojson","data/geo/it_fine.geojson","data/geo/jp.geojson","data/geo/lu.geojson","data/geo/md.geojson","data/geo/mt.geojson","data/geo/nl.geojson","data/geo/nz.geojson","data/geo/pt.geojson","data/geo/ro.geojson","data/geo/si.geojson","data/geo/sk.geojson","data/geo/us.geojson","data/geo/uy.geojson","data/geo/za.geojson","data/guides/_index.json","data/guides/bordeaux.json","data/guides/burgundy.json","data/guides/champagne.json","data/guides/mosel.json","data/guides/napa-sonoma.json","data/guides/new-zealand.json","data/guides/piedmont.json","data/guides/pinot-noir.json","data/guides/rioja.json","data/guides/southern-rhone.json","data/guides/start-here.json","data/guides/syrah.json","data/guides/tuscany.json","data/guides/wines-long-road.json","data/map/cover.json","data/map/journeys.json","data/meta.json","data/photos/_global.json","data/photos/al.json","data/photos/am.json","data/photos/ar.json","data/photos/at.json","data/photos/au.json","data/photos/az.json","data/photos/ba.json","data/photos/be.json","data/photos/bg.json","data/photos/bo.json","data/photos/br.json","data/photos/ca.json","data/photos/ch.json","data/photos/cl.json","data/photos/cn.json","data/photos/co.json","data/photos/cv.json","data/photos/cy.json","data/photos/cz.json","data/photos/de.json","data/photos/dk.json","data/photos/eg.json","data/photos/es.json","data/photos/fr.json","data/photos/gb.json","data/photos/ge.json","data/photos/gr.json","data/photos/hr.json","data/photos/hu.json","data/photos/id.json","data/photos/il.json","data/photos/in.json","data/photos/iq.json","data/photos/ir.json","data/photos/it.json","data/photos/jo.json","data/photos/jp.json","data/photos/lb.json","data/photos/lu.json","data/photos/ly.json","data/photos/ma.json","data/photos/md.json","data/photos/me.json","data/photos/mg.json","data/photos/mk.json","data/photos/mm.json","data/photos/mt.json","data/photos/mx.json","data/photos/nl.json","data/photos/nz.json","data/photos/pe.json","data/photos/pl.json","data/photos/pt.json","data/photos/ro.json","data/photos/rs.json","data/photos/ru.json","data/photos/se.json","data/photos/si.json","data/photos/sk.json","data/photos/sy.json","data/photos/th.json","data/photos/tj.json","data/photos/tn.json","data/photos/tr.json","data/photos/tw.json","data/photos/ua.json","data/photos/us.json","data/photos/uy.json","data/photos/uz.json","data/photos/vn.json","data/photos/xk.json","data/photos/za.json","data/regs/ar.json","data/regs/at.json","data/regs/au.json","data/regs/br.json","data/regs/ca.json","data/regs/ch.json","data/regs/cl.json","data/regs/cn.json","data/regs/cy.json","data/regs/de.json","data/regs/es.json","data/regs/fr.json","data/regs/gb.json","data/regs/ge.json","data/regs/gr.json","data/regs/hr.json","data/regs/hu.json","data/regs/it.json","data/regs/jp.json","data/regs/md.json","data/regs/nz.json","data/regs/pt.json","data/regs/si.json","data/regs/us.json","data/regs/uy.json","data/regs/za.json","data/study/decks.json","data/study/tasting.json","data/tiles/app.pmtiles","data/tiles/base.pmtiles","data/tiles/fine.pmtiles","data/tiles/props/app-ar.json","data/tiles/props/app-at.json","data/tiles/props/app-au.json","data/tiles/props/app-be.json","data/tiles/props/app-bg.json","data/tiles/props/app-br.json","data/tiles/props/app-ca.json","data/tiles/props/app-ch.json","data/tiles/props/app-cl.json","data/tiles/props/app-cy.json","data/tiles/props/app-cz.json","data/tiles/props/app-de.json","data/tiles/props/app-dk.json","data/tiles/props/app-es.json","data/tiles/props/app-fr.json","data/tiles/props/app-gb.json","data/tiles/props/app-gr.json","data/tiles/props/app-hr.json","data/tiles/props/app-hu.json","data/tiles/props/app-it.json","data/tiles/props/app-jp.json","data/tiles/props/app-lu.json","data/tiles/props/app-md.json","data/tiles/props/app-mt.json","data/tiles/props/app-nl.json","data/tiles/props/app-nz.json","data/tiles/props/app-pt.json","data/tiles/props/app-ro.json","data/tiles/props/app-si.json","data/tiles/props/app-sk.json","data/tiles/props/app-us.json","data/tiles/props/app-uy.json","data/tiles/props/app-za.json","data/tiles/props/fine-at.json","data/tiles/props/fine-de.json","data/tiles/props/fine-es.json","data/tiles/props/fine-fr.json","data/tiles/props/fine-it.json","data/topo/_attrs.json","data/topo/_sites.json","data/topo/ar.json","data/topo/at.json","data/topo/au.json","data/topo/be.json","data/topo/bg.json","data/topo/br.json","data/topo/ca.json","data/topo/ch.json","data/topo/cl.json","data/topo/cy.json","data/topo/cz.json","data/topo/de.json","data/topo/dk.json","data/topo/es.json","data/topo/fr.json","data/topo/gb.json","data/topo/gr.json","data/topo/hr.json","data/topo/hu.json","data/topo/it.json","data/topo/jp.json","data/topo/lu.json","data/topo/md.json","data/topo/mt.json","data/topo/nl.json","data/topo/nz.json","data/topo/pt.json","data/topo/ro.json","data/topo/si.json","data/topo/sk.json","data/topo/us.json","data/topo/uy.json","data/topo/za.json","data/vintage/_drift.json","data/vintage/_events.json","data/vintage/_sites.json","data/vintage/al.json","data/vintage/am.json","data/vintage/ar.json","data/vintage/at.json","data/vintage/au.json","data/vintage/ba.json","data/vintage/be.json","data/vintage/bg.json","data/vintage/bo.json","data/vintage/br.json","data/vintage/ca.json","data/vintage/ch.json","data/vintage/cl.json","data/vintage/cn.json","data/vintage/cv.json","data/vintage/cy.json","data/vintage/cz.json","data/vintage/de.json","data/vintage/dk.json","data/vintage/dz.json","data/vintage/es.json","data/vintage/fr.json","data/vintage/gb.json","data/vintage/ge.json","data/vintage/gr.json","data/vintage/hr.json","data/vintage/hu.json","data/vintage/il.json","data/vintage/in.json","data/vintage/it.json","data/vintage/jp.json","data/vintage/lb.json","data/vintage/lu.json","data/vintage/ma.json","data/vintage/md.json","data/vintage/me.json","data/vintage/mk.json","data/vintage/mt.json","data/vintage/mx.json","data/vintage/nl.json","data/vintage/nz.json","data/vintage/pe.json","data/vintage/pl.json","data/vintage/pt.json","data/vintage/ro.json","data/vintage/rs.json","data/vintage/ru.json","data/vintage/se.json","data/vintage/si.json","data/vintage/sk.json","data/vintage/th.json","data/vintage/tn.json","data/vintage/tr.json","data/vintage/ua.json","data/vintage/us.json","data/vintage/uy.json","data/vintage/xk.json","data/vintage/za.json"],"glyphs":{"atlas-italic":[0,256,512,7680,8192],"atlas-regular":[0,256,512,7680,8192],"atlas-sc":[0,256,512,7680,8192]}};window.__VM_BUILD={mode:'gh',tiles:'13ffed56',rel:'190243b246'};</script>
 <script>
 /* @sentry/browser 11.9.0 (MIT licence, (c) Functional Software, Inc. dba Sentry), errors-only build:
    esbuild of init, capture and the default error/breadcrumb integrations; no tracing, no session replay. */
@@ -3061,6 +3061,7 @@ function buildSearch() {
 
 /* Vitis Mundi: map (style, layers, lazy country sources, interaction) */
 const Z_APP = 4.5;          /* appellation polygons fade in from here */
+const Z_CRU = 10.8;         /* crus are drawn from here, a level below the appellation that holds them */
 const Z_FINE = 9.8;         /* finer units (Einzellagen, MGAs...) */
 const F_IT = ['atlas-italic'], F_RG = ['atlas-regular'], F_SC = ['atlas-sc'];
 const has = p => (MANIFEST.files && MANIFEST.files.length) ? MANIFEST.files.includes(p) : true;
@@ -3180,7 +3181,24 @@ const fs = k => ['boolean', ['feature-state', k], false];
    regional Bourgogne AOCs stacked underneath stay a faint wash and the crus read clearly. */
 function sizeTier(z, big, bigV, mid, midV, smallV) { return ['case', ['>', ['get', 'area'], big], bigV, ['>', ['get', 'area'], mid], midV, smallV]; }
 const FILL_STOPS = [[Z_APP + 0.65, 5000, 0.06, 500, 0.13, 0.2], [7.5, 2000, 0.05, 200, 0.11, 0.22], [10, 300, 0.035, 40, 0.1, 0.24], [12.5, 60, 0.025, 8, 0.08, 0.26]];
-const LINE_STOPS = [[Z_APP + 0.65, 5000, 0.45, 500, 0.6, 0.7], [7.5, 2000, 0.35, 200, 0.6, 0.75], [10, 300, 0.22, 40, 0.5, 0.8], [12.5, 60, 0.16, 8, 0.4, 0.85]];
+/* One level leads at a time (data/geo/_rank.json, build_rank.py). Twins of a better-known boundary are never outlined;
+   a container (M\u00e9doc, Haut-M\u00e9doc) hands over to the appellations inside it; the ones inside appear once they are large
+   enough to read. Hover, selection and grape highlights still outline anything. */
+const RANK = { dup: [], soft: [], box: [], lab: {}, site: {}, gone: new Set(), ok: false };
+function setRank(j) {
+  if (!j || !j.lab) return;
+  const off = new Set([...(j.dup || []), ...(j.soft || [])]);
+  Object.assign(RANK, j, { off: [...off], box: [...new Set(j.box || [])].filter(x => !off.has(x)), gone: new Set(j.gone), ok: true });
+}
+const byRank = (dup, box, leaf) => {
+  if (!RANK.ok) return leaf;
+  const m = ['match', ['get', 'id']];
+  if (RANK.off.length) m.push(RANK.off, dup);
+  if (RANK.box.length) m.push(RANK.box, box);
+  return m.length > 2 ? [...m, leaf] : leaf;
+};
+/* [zoom, container: area over / value / else, inside: big / value / mid / value / else] */
+const LINE_STOPS = [[Z_APP + 0.65, 1500, 0.5, 0.35, 1200, 0.6, 250, 0.3, 0], [6.6, 4000, 0.3, 0.6, 400, 0.75, 70, 0.35, 0], [8, 800, 0.12, 0.65, 70, 0.8, 9, 0.35, 0.08], [9.2, 300, 0.05, 0.4, 9, 0.85, 2, 0.6, 0.25], [10.4, 30, 0.08, 0.7, 2, 0.9, 0.5, 0.85, 0.6], [12.5, 30, 0.05, 0.45, 2, 0.9, 0.5, 0.9, 0.9]];
 /* Over imagery (S.fillK < 1) the selected and hovered appellation must not tint the photo up close: their extra
    fill fades out with zoom and is gone by z10, where the gold outline (the -sel line layer) marks the selection
    and the land underneath shows in true colour. On the drawn map the tint stays. */
@@ -3206,19 +3224,19 @@ function withState(ex, kind, z) {
 }
 const kf = v => +(v * S.fillK).toFixed(3), kl = v => +Math.min(1, v * S.lineK).toFixed(3);
 function fillOpacity(fine) {
-  if (fine) { const z0 = Z_FINE - 0.3; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 0.9, withState(kf(0.2), 'fill', z0 + 0.9), 13, withState(kf(0.2), 'fill', 13)]; }
+  if (fine) { const z0 = Z_CRU; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 1.2, withState(kf(0.2), 'fill', z0 + 1.2), 13, withState(kf(0.2), 'fill', 13)]; }
   const out = ['interpolate', ['linear'], ['zoom'], Z_APP - 0.25, 0];
-  for (const st of FILL_STOPS) out.push(st[0], withState(sizeTier(st[0], st[1], kf(st[2]), st[3], kf(st[4]), kf(st[5])), 'fill', st[0]));
+  for (const st of FILL_STOPS) { const v = sizeTier(st[0], st[1], kf(st[2]), st[3], kf(st[4]), kf(st[5])); out.push(st[0], withState(byRank(0, st[0] >= 10 ? kf(0.02) : v, v), 'fill', st[0])); }
   return out;
 }
 function lineOpacity(fine) {
-  if (fine) { const z0 = Z_FINE - 0.3; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 0.9, withState(kl(0.75), 'line')]; }
+  if (fine) { const z0 = Z_CRU; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 0.9, withState(kl(0.4), 'line'), z0 + 2, withState(kl(0.75), 'line')]; }
   const out = ['interpolate', ['linear'], ['zoom'], Z_APP - 0.25, 0];
-  for (const st of LINE_STOPS) out.push(st[0], withState(sizeTier(st[0], st[1], kl(st[2]), st[3], kl(st[4]), kl(st[5])), 'line'));
+  for (const [z, ba, b1, b2, a1, v1, a2, v2, v3] of LINE_STOPS) out.push(z, withState(byRank(0, ['case', ['>', ['get', 'area'], ba], kl(b1), kl(b2)], sizeTier(z, a1, kl(v1), a2, kl(v2), kl(v3))), 'line'));
   return out;
 }
 function appLayers(src, fine) {
-  const minzoom = fine ? Z_FINE - 0.3 : Z_APP - 0.3;
+  const minzoom = fine ? Z_CRU : Z_APP - 0.3;
   const vis = S.layers.apps ? 'visible' : 'none';
   const L = appLayerDefs(src, fine, minzoom, vis);
   if (VEC.has(src)) for (const [, l] of L) l['source-layer'] = 'a';
@@ -3410,10 +3428,11 @@ async function onMapLoad() {
   bindMapEvents();
   updateReadout();
   // data that shapes the globe at rest
-  const [countries, overview] = await Promise.all(APP.early || [
+  const [countries, overview, ranking] = await Promise.all(APP.early || [
     has('data/geo/_countries.json') ? getJSON('data/geo/_countries.json') : null,
     has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null
   ]);
+  setRank(ranking);
   setCountries(countries);
   addOverview(overview);
   try { addMergedTiles(); } catch (e) { console.warn('[tiles]', e); }
@@ -3469,12 +3488,24 @@ function paintLand() {
   map.setPaintProperty('land-fill', 'fill-color', wine);
   if (map.getLayer('land-hi-fill')) map.setPaintProperty('land-hi-fill', 'fill-color', wine);
 }
+/* is there an appellation of this name here already on the map? Pauillac the town (or region) then steps aside */
+let _names = null;
+function sameName(name, at, near) {
+  if (!RANK.ok || !D.overview) return false;
+  if (!_names) { _names = new Map(); for (const f of D.overview.features) if (f.properties.zi < 99) { const k = fold(f.properties.name); (_names.get(k) || _names.set(k, []).get(k)).push(f.geometry.coordinates); } }
+  return (_names.get(fold(name || '')) || []).some(c => Math.abs(c[0] - at[0]) < near && Math.abs(c[1] - at[1]) < near);
+}
 function flatOverview(fc) {
   for (const f of fc.features) {
     const p = f.properties || (f.properties = {});
     p.lab = safeLabel(p.name, 'atlas-italic');
     if (!p.style) p.style = 'mixed';
     p.area = +p.area || 0;
+    const L = RANK.lab[p.id];
+    p.zi = L ? L[0] : RANK.dup.includes(p.id) ? 99 : p.area > 300 ? 5 : p.area > 20 ? 7 : p.area > 1 ? 9 : 12;
+    p.soft = (RANK.soft || []).includes(p.id) ? 1 : 0;
+    p.zo = L ? L[1] : 24;
+    p.box = p.zo < 24 ? 1 : 0;
   }
   return fc;
 }
@@ -3495,22 +3526,23 @@ function addOverview(fc) {
   } }, 'anchor-points');
   // appellation labels, sorted by area so big names win the collisions
   const labLayer = (id, minzoom, lo, hi, size) => ({
-    id, type: 'symbol', source: 'ov', minzoom, filter: ['all', ['>=', ['get', 'area'], lo], ['<', ['get', 'area'], hi]],
-    layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': F_IT, 'symbol-sort-key': ['-', 0, ['get', 'area']],
-      'text-size': ['interpolate', ['linear'], ['zoom'], minzoom, size, minzoom + 4, size + 3], 'text-max-width': 8, 'text-padding': 3, 'text-letter-spacing': 0.01 },
-    paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.4, 'text-halo-blur': 0.4,
+    id, type: 'symbol', source: 'ov', minzoom, filter: ['all', ['>=', ['get', 'zi'], lo], ['<=', ['get', 'zi'], hi], ['>=', ['zoom'], ['get', 'zi']], ['<=', ['zoom'], ['get', 'zo']]],
+    layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': ['case', ['==', ['get', 'box'], 1], ['literal', F_SC], ['literal', F_IT]], 'symbol-sort-key': ['-', ['*', 1e6, ['get', 'soft']], ['get', 'area']],
+      'text-size': ['interpolate', ['linear'], ['zoom'], minzoom, size, minzoom + 3, size + 4.5], 'text-max-width': 8, 'text-padding': 4, 'text-letter-spacing': ['case', ['==', ['get', 'box'], 1], 0.09, 0.01],
+      'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 },
+    paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.7, 'text-halo-blur': 0.3,
       'text-opacity': labOpacity(minzoom) }
   });
   // placement priority goes to layers higher in the stack, so the largest areas sit on top
-  addLayerSafe(labLayer('lab-3', 8.4, 0, 20, 11.5), 'anchor-top');
-  addLayerSafe(labLayer('lab-2', 6.4, 20, 300, 12), 'anchor-top');
-  addLayerSafe(labLayer('lab-1', 4.9, 300, 30000, 12.5), 'anchor-top');
+  addLayerSafe(labLayer('lab-3', 9, 9, 24, 14), 'anchor-top');
+  addLayerSafe(labLayer('lab-2', 7, 7, 8, 13), 'anchor-top');
+  addLayerSafe(labLayer('lab-1', 4.9, 0, 6, 12.5), 'anchor-top');
   addSourceSafe('fine-lab', { type: 'geojson', data: EMPTY() });
-  addLayerSafe({ id: 'fine-lab', type: 'symbol', source: 'fine-lab', minzoom: Z_FINE + 0.8, layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none',
-    'text-field': ['format', ['get', 'lab'], {}, ['case', ['has', 'lab2'], ['concat', '\n', ['get', 'lab2']], ''], { 'font-scale': 0.78, 'text-font': ['literal', F_RG] }], 'text-font': F_IT, 'text-size': ['interpolate', ['linear'], ['zoom'], 10.5, 10.5, 14, 13], 'symbol-sort-key': ['-', 0, ['get', 'area']], 'text-max-width': 6, 'text-padding': 2 }, paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.3, 'text-opacity': ['interpolate', ['linear'], ['zoom'], Z_FINE + 0.8, 0, Z_FINE + 1.2, 0.9] } }, 'anchor-top');
+  addLayerSafe({ id: 'fine-lab', type: 'symbol', source: 'fine-lab', minzoom: Z_CRU + 0.7, layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none',
+    'text-field': ['format', ['get', 'lab'], {}, ['case', ['has', 'lab2'], ['concat', '\n', ['get', 'lab2']], ''], { 'font-scale': 0.78, 'text-font': ['literal', F_RG] }], 'text-font': F_IT, 'text-size': ['interpolate', ['linear'], ['zoom'], 10.5, 10.5, 14, 13], 'symbol-sort-key': ['-', 0, ['get', 'area']], 'text-max-width': 6, 'text-padding': 2 }, paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.3, 'text-opacity': ['interpolate', ['linear'], ['zoom'], Z_CRU + 0.7, 0, Z_CRU + 1.1, 0.9] } }, map.getLayer('lab-3') ? 'lab-3' : 'anchor-top');
   applyGrapeOverview();
 }
-function labOpacity(mz) { return ['interpolate', ['linear'], ['zoom'], mz, 0, mz + 0.5, S.grape && S.dim !== false ? ['case', fs('g'), 1, 0.35] : 1]; }
+function labOpacity(mz) { return ['interpolate', ['linear'], ['zoom'], mz, 0, mz + 0.25, S.grape && S.dim !== false ? ['case', fs('g'), 1, 0.35] : 1]; }
 function ovGlowOp() {
   if (S.grape && S.dim === false) return ['case', fs('g'), 0.7, TOK.dark ? 0.3 : 0.26];
   if (S.grape) return ['case', fs('g'), 0.6, 0.02];
@@ -3557,7 +3589,7 @@ async function addBasemapExtras() {
     const LS = baseSrc('land', ['land-hi', { type: 'geojson', data: BASE + 'data/base/countries.geojson', promoteId: 'iso2', tolerance: 0.45 }]);
     const addLayerSafe = (l, before) => addLayerSafe0({ ...l, ...LS }, before);
     addLayerSafe({ id: 'land-hi-fill', type: 'fill', source: 'land-hi', minzoom: 3.5, paint: { 'fill-color': TOK.land } }, 'grat-line');
-    addLayerSafe({ id: 'land-hi-line', type: 'line', source: 'land-hi', minzoom: 3.5, paint: { 'line-color': TOK.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.8, 10, 1.6], 'line-opacity': 0.95 } }, 'anchor-border');
+    addLayerSafe({ id: 'land-hi-line', type: 'line', source: 'land-hi', minzoom: 3.5, paint: { 'line-color': TOK.border, 'line-width': 0.9, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.95, 8.5, 0] } }, 'anchor-border');   /* a world-scale coastline: past zoom 9 it cuts straight across bays and estuaries */
     addLayerSafe({ id: 'country-sel-hi', type: 'line', source: 'land-hi', minzoom: 3.5, filter: ['==', ['get', 'iso2'], '__none'], paint: { 'line-color': TOK.highlight, 'line-width': 1.8 } }, 'anchor-sel');
     addLayerSafe({ id: 'land-hi-hover', type: 'fill', source: 'land-hi', minzoom: 3.5, maxzoom: Z_APP + 0.5, paint: { 'fill-color': TOK.text, 'fill-opacity': ['case', fs('hover'), TOK.dark ? 0.07 : 0.05, 0] } }, 'anchor-fill');
     paintLand();
@@ -3618,10 +3650,10 @@ async function addBasemapExtras() {
         p.lab = safeLabel(p.name || '', 'atlas-regular');
         const rk = +(p.rank ?? p.scalerank ?? 7), w = p.wine === true || p.wine === 1;
         p.rk = rk; p.w = w ? 1 : 0;
-        p.t = (rk <= 1 || (w && rk <= 4)) ? 0 : (rk <= 3 || (w && rk <= 7)) ? 1 : 2;
+        p.t = sameName(p.name, f.geometry.coordinates, 0.2) ? 3 : (rk <= 1 || (w && rk <= 4)) ? 0 : (rk <= 3 || (w && rk <= 7)) ? 1 : 2;
       }
       addSourceSafe('towns', { type: 'geojson', data: fc });
-      for (const [t, mz] of [[0, 4.4], [1, 6.0], [2, 7.6]]) {
+      for (const [t, mz] of [[0, 4.4], [1, 6.0], [2, 7.6], [3, 13]]) {
         addLayerSafe({ id: 'towns-' + t, type: 'symbol', source: 'towns', minzoom: mz, filter: ['==', ['get', 't'], t], layout: {
           visibility: S.layers.towns && S.layers.labels ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': F_RG,
           'text-size': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['==', ['get', 'w'], 1], 12, 11], 12, ['case', ['==', ['get', 'w'], 1], 14.5, 13]],
@@ -3647,7 +3679,7 @@ function addRegions(fc) {
   rebuildSearch();
   if (!fc || !map) return;
   addSourceSafe('regions', { type: 'geojson', data: fc, promoteId: 'id', tolerance: 0.6 });
-  const pts = { type: 'FeatureCollection', features: D.regions.filter(r => Array.isArray(r.lp)).map(r => ({ type: 'Feature', properties: { id: r.id, lab: safeLabel(r.name, 'atlas-sc'), country: r.country }, geometry: { type: 'Point', coordinates: r.lp } })) };
+  const pts = { type: 'FeatureCollection', features: D.regions.filter(r => Array.isArray(r.lp) && !sameName(r.name, r.lp, 1.2)).map(r => ({ type: 'Feature', properties: { id: r.id, lab: safeLabel(r.name, 'atlas-sc'), country: r.country }, geometry: { type: 'Point', coordinates: r.lp } })) };
   addSourceSafe('reg-pts', { type: 'geojson', data: pts, promoteId: 'id' });
   const vis = S.layers.regions ? 'visible' : 'none';
   addLayerSafe({ id: 'reg-line', type: 'line', source: 'regions', minzoom: 3.6, maxzoom: 10, layout: { visibility: vis, 'line-join': 'round' }, paint: {
@@ -3658,20 +3690,37 @@ function addRegions(fc) {
     'text-size': ['interpolate', ['linear'], ['zoom'], 4, 12.5, 8, 16], 'text-letter-spacing': 0.14, 'text-max-width': 9, 'text-padding': 6, 'text-allow-overlap': false },
     paint: { 'text-color': ['case', fs('hover'), TOK.highlight, TOK.text], 'text-halo-color': TOK.halo, 'text-halo-width': 1.6, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 0, 4.4, 0.92, 8.2, 0.85, 8.8, 0] } }, 'anchor-top');
 }
+/* estates wait their turn: the first growths and their like from zoom 11, other classed growths from 12, the rest from 13.
+   Opening an appellation brings in its own estates at once, and an open or highlighted estate always shows. */
+function siteFilter() {
+  const sel = S.sel && S.sel.id, cur = /^site-/.test(APP.cur || '') ? [APP.cur] : [];
+  const keep = [...new Set(cur.concat(S.siteKeep || []))];
+  return ['any', ['>=', ['zoom'], ['get', 'mz']], ['all', ['==', ['get', 'app'], sel || '__'], ['<', ['get', 'mz'], 99]], ['in', ['get', 'id'], ['literal', keep]]];
+}
+let _sfKey = '';
+function updateSiteFilter() {
+  if (!map || !map.getLayer('site-icon')) return;
+  const f = siteFilter(), k = JSON.stringify(f);
+  if (k !== _sfKey) { _sfKey = k; map.setFilter('site-icon', f); }
+}
 function addSites(fc) {
   setSites(fc);
   vmEmit('data:sites', D.sites);
   rebuildSearch();
   if (!fc || !map) return;
-  for (const f of fc.features) { const p = f.properties; p.lab = safeLabel(p.name, 'atlas-regular'); if (!KIND_SHAPE[p.kind]) p.kind = 'vineyard'; }
+  for (const f of fc.features) {
+    const p = f.properties, r = RANK.site[p.id] || [13, 3];
+    p.lab = safeLabel(p.name, 'atlas-regular'); if (!KIND_SHAPE[p.kind]) p.kind = 'vineyard';
+    p.mz = RANK.gone.has(p.id) ? 99 : RANK.ok ? r[0] : 10; p.tr = r[1];
+  }
   addSourceSafe('sites', { type: 'geojson', data: fc, promoteId: 'id' });
-  addLayerSafe({ id: 'site-icon', type: 'symbol', source: 'sites', minzoom: 8, layout: {
-    visibility: S.layers.sites ? 'visible' : 'none', 'icon-image': ['concat', 'k-', ['get', 'kind']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.62, 12, 0.95],
-    'icon-allow-overlap': ['step', ['zoom'], false, 11, true], 'icon-padding': 1,
-    'text-field': ['step', ['zoom'], '', 10, ['get', 'lab']], 'text-font': F_RG, 'text-size': 11.5, 'text-optional': true,
+  addLayerSafe({ id: 'site-icon', type: 'symbol', source: 'sites', minzoom: 10, filter: siteFilter(), layout: {
+    visibility: S.layers.sites ? 'visible' : 'none', 'icon-image': ['concat', 'k-', ['get', 'kind']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 14, 0.95],
+    'icon-allow-overlap': ['step', ['zoom'], false, 14, true], 'icon-padding': 2,
+    'text-field': ['get', 'lab'], 'text-font': F_RG, 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11.5, 14, 13], 'text-optional': ['step', ['zoom'], false, 14, true],
     'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 9,
-    'symbol-sort-key': ['match', ['get', 'kind'], 'grand_cru', 0, 'premier_cru', 1, 'chateau', 2, 'estate', 2, 'quinta', 2, 'house', 3, 5] },
-    paint: { 'text-color': TOK.text, 'text-halo-color': TOK.halo, 'text-halo-width': 1.4, 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0, 8.5, 1] } }, 'anchor-top');
+    'symbol-sort-key': ['+', ['*', 10, ['get', 'tr']], ['match', ['get', 'kind'], 'grand_cru', 0, 'premier_cru', 1, 'chateau', 2, 'estate', 2, 'quinta', 2, 'house', 3, 5]] },
+    paint: { 'text-color': TOK.text, 'text-halo-color': TOK.halo, 'text-halo-width': 1.4, 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 10.4, 1] } }, map.getLayer('fine-lab') ? 'fine-lab' : 'anchor-top');
 }
 function addExtra(fc) {
   setExtra(fc);
@@ -3927,6 +3976,7 @@ function setSel(id) {
   if (S.sel) stateSet(S.sel, { sel: false });
   S.sel = id ? { src: srcFor(id), id } : null;
   if (S.sel) stateSet(S.sel, { sel: true });
+  updateSiteFilter();
 }
 function selectCountry(iso) {
   S.selCountry = iso;
@@ -3938,7 +3988,7 @@ function applyGrapeOverview() {
   if (!map || !map.getSource('ov')) return;
   map.removeFeatureState({ source: 'ov' });
   if (S.grapeSet) for (const id of S.grapeSet) map.setFeatureState({ source: 'ov', id }, { g: true });
-  for (const [id, mz] of [['lab-1', 4.9], ['lab-2', 6.4], ['lab-3', 8.4]]) if (map.getLayer(id)) map.setPaintProperty(id, 'text-opacity', labOpacity(mz));
+  for (const [id, mz] of [['lab-1', 4.9], ['lab-2', 7], ['lab-3', 9]]) if (map.getLayer(id)) map.setPaintProperty(id, 'text-opacity', labOpacity(mz));
   if (map.getLayer('ov-glow')) {
     const op = (a) => ['interpolate', ['linear'], ['zoom'], 3.6, a, 5.6, 0];
     map.setPaintProperty('ov-glow', 'circle-opacity', op(ovGlowOp()));
@@ -4211,7 +4261,10 @@ function hitTest(point, touch) {
       const seen = new Map();
       for (const f of apps) if (!seen.has(f.properties.id)) seen.set(f.properties.id, f);
       const stack = [...seen.values()].sort((a, b) => (b.properties.area || 0) - (a.properties.area || 0)).map(f => f.properties.id);
-      const top = stack[stack.length - 1];
+      /* the smallest one the map is naming at this zoom: a tap on the M\u00e9doc from afar opens the M\u00e9doc, not a commune
+         too small to see yet, and never the lesser twin of a shared boundary */
+      const shown = stack.filter(id => !RANK.off?.includes(id) && (RANK.lab[id] ? RANK.lab[id][0] <= z + 0.6 : z >= Z_CRU + 0.5 || seen.get(id).source !== 'vt-fine'));
+      const top = shown.pop() || stack[stack.length - 1];
       return { type: 'app', id: top, ref: { src: seen.get(top).source, id: top }, stack };
     }
     const reg = q(['reg-line'], [[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]]);
@@ -5723,7 +5776,7 @@ function boot() {
   setTimeout(() => { $('#app').dataset.ready = '1'; }, 9000);   /* never leave the veil up on a stalled connection */
   renderLegend();
   /* fetched alongside the map library's own start-up, not after it */
-  if (has('data/geo/_countries.json')) APP.early = [getJSON('data/geo/_countries.json'), has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null];
+  if (has('data/geo/_countries.json')) APP.early = [getJSON('data/geo/_countries.json'), has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null, has('data/geo/_rank.json') ? getJSON('data/geo/_rank.json') : null];
   try {
     initMap();
     map.on('moveend', () => APP.emit('mapmove'));
@@ -6025,6 +6078,7 @@ function layoutNav() {
 /* ---------- highlight ---------- */
 function siteRings(ids) {
   if (!map) return;
+  S.siteKeep = ids; updateSiteFilter();
   const fc = { type: 'FeatureCollection', features: ids.map(id => D.siteById.get(id)).filter(s => s && s.lon != null).map(s => ({ type: 'Feature', properties: { id: s.id }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) };
   if (!map.getSource('vmhl-sites')) {
     if (!fc.features.length) return;
@@ -6780,8 +6834,8 @@ async function ensureContours() {
     multiplier: 1, overzoom: 1, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours',
     thresholds: { 9: [200, 1000], 10: [100, 500], 11: [50, 250], 12: [50, 250], 13: [20, 100], 14: [10, 50], 15: [10, 50] }
   })] });
-  map.addLayer({ id: 'contour-line', type: 'line', source: 'contours', 'source-layer': 'contours', minzoom: 9, layout: { visibility: 'none', 'line-join': 'round' }, paint: {} }, 'anchor-lakes');
-  map.addLayer({ id: 'contour-lab', type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: 10, filter: ['>', ['get', 'level'], 0], layout: {
+  map.addLayer({ id: 'contour-line', type: 'line', source: 'contours', 'source-layer': 'contours', minzoom: 9, filter: ['>', ['get', 'ele'], 0], layout: { visibility: 'none', 'line-join': 'round' }, paint: {} }, 'anchor-lakes');
+  map.addLayer({ id: 'contour-lab', type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: 10, filter: ['all', ['>', ['get', 'level'], 0], ['>', ['get', 'ele'], 0]], layout: {
     visibility: 'none', 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' m'], 'text-font': F_RG,
     'text-size': 10.5, 'symbol-spacing': 360, 'text-max-angle': 25, 'text-padding': 4, 'text-letter-spacing': 0.04 }, paint: {} }, 'anchor-labels');
   paintContours();

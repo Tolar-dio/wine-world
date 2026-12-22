@@ -1428,7 +1428,7 @@ function boot() {
   setTimeout(() => { $('#app').dataset.ready = '1'; }, 9000);   /* never leave the veil up on a stalled connection */
   renderLegend();
   /* fetched alongside the map library's own start-up, not after it */
-  if (has('data/geo/_countries.json')) APP.early = [getJSON('data/geo/_countries.json'), has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null];
+  if (has('data/geo/_countries.json')) APP.early = [getJSON('data/geo/_countries.json'), has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null, has('data/geo/_rank.json') ? getJSON('data/geo/_rank.json') : null];
   try {
     initMap();
     map.on('moveend', () => APP.emit('mapmove'));

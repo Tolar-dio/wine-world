@@ -418,8 +418,8 @@ async function ensureContours() {
     multiplier: 1, overzoom: 1, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours',
     thresholds: { 9: [200, 1000], 10: [100, 500], 11: [50, 250], 12: [50, 250], 13: [20, 100], 14: [10, 50], 15: [10, 50] }
   })] });
-  map.addLayer({ id: 'contour-line', type: 'line', source: 'contours', 'source-layer': 'contours', minzoom: 9, layout: { visibility: 'none', 'line-join': 'round' }, paint: {} }, 'anchor-lakes');
-  map.addLayer({ id: 'contour-lab', type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: 10, filter: ['>', ['get', 'level'], 0], layout: {
+  map.addLayer({ id: 'contour-line', type: 'line', source: 'contours', 'source-layer': 'contours', minzoom: 9, filter: ['>', ['get', 'ele'], 0], layout: { visibility: 'none', 'line-join': 'round' }, paint: {} }, 'anchor-lakes');
+  map.addLayer({ id: 'contour-lab', type: 'symbol', source: 'contours', 'source-layer': 'contours', minzoom: 10, filter: ['all', ['>', ['get', 'level'], 0], ['>', ['get', 'ele'], 0]], layout: {
     visibility: 'none', 'symbol-placement': 'line', 'text-field': ['concat', ['number-format', ['get', 'ele'], {}], ' m'], 'text-font': F_RG,
     'text-size': 10.5, 'symbol-spacing': 360, 'text-max-angle': 25, 'text-padding': 4, 'text-letter-spacing': 0.04 }, paint: {} }, 'anchor-labels');
   paintContours();

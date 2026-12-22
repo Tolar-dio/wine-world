@@ -75,7 +75,8 @@ def manifest(site: Path, glyphs_packed):
 
 
 # The artifact host wraps the page in this skeleton; the GitHub Pages build adds it itself.
-RESET = (":root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}"
+RESET = (":root{color-scheme:light}"   # the map runs edge to edge; the interface keeps clear of the notch by itself
+         
          "body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}")
 SKELETON = ('<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
             '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
@@ -200,6 +201,9 @@ if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "frontend"))
     import build_light
     print(f"wrote the light index, glyph ranges and climate table ({build_light.write(SITE, GLYPHS)} places)")
+    import build_rank
+    rk = build_rank.write(SITE)
+    print(f"wrote the map ranking: {len(rk['dup'])} twin boundaries, {len(rk['box'])} containers, {len(rk['gone'])} repeated sites")
     out_dir = arg("--out")
     if out_dir:
         # a private build for another engineer: DIR/index.html (artifact mode) and DIR/gh.html (Pages mode);

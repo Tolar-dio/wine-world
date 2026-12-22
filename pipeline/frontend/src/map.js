@@ -1,5 +1,6 @@
 /* Vitis Mundi: map (style, layers, lazy country sources, interaction) */
 const Z_APP = 4.5;          /* appellation polygons fade in from here */
+const Z_CRU = 10.8;         /* crus are drawn from here, a level below the appellation that holds them */
 const Z_FINE = 9.8;         /* finer units (Einzellagen, MGAs...) */
 const F_IT = ['atlas-italic'], F_RG = ['atlas-regular'], F_SC = ['atlas-sc'];
 const has = p => (MANIFEST.files && MANIFEST.files.length) ? MANIFEST.files.includes(p) : true;
@@ -119,7 +120,24 @@ const fs = k => ['boolean', ['feature-state', k], false];
    regional Bourgogne AOCs stacked underneath stay a faint wash and the crus read clearly. */
 function sizeTier(z, big, bigV, mid, midV, smallV) { return ['case', ['>', ['get', 'area'], big], bigV, ['>', ['get', 'area'], mid], midV, smallV]; }
 const FILL_STOPS = [[Z_APP + 0.65, 5000, 0.06, 500, 0.13, 0.2], [7.5, 2000, 0.05, 200, 0.11, 0.22], [10, 300, 0.035, 40, 0.1, 0.24], [12.5, 60, 0.025, 8, 0.08, 0.26]];
-const LINE_STOPS = [[Z_APP + 0.65, 5000, 0.45, 500, 0.6, 0.7], [7.5, 2000, 0.35, 200, 0.6, 0.75], [10, 300, 0.22, 40, 0.5, 0.8], [12.5, 60, 0.16, 8, 0.4, 0.85]];
+/* One level leads at a time (data/geo/_rank.json, build_rank.py). Twins of a better-known boundary are never outlined;
+   a container (Médoc, Haut-Médoc) hands over to the appellations inside it; the ones inside appear once they are large
+   enough to read. Hover, selection and grape highlights still outline anything. */
+const RANK = { dup: [], soft: [], box: [], lab: {}, site: {}, gone: new Set(), ok: false };
+function setRank(j) {
+  if (!j || !j.lab) return;
+  const off = new Set([...(j.dup || []), ...(j.soft || [])]);
+  Object.assign(RANK, j, { off: [...off], box: [...new Set(j.box || [])].filter(x => !off.has(x)), gone: new Set(j.gone), ok: true });
+}
+const byRank = (dup, box, leaf) => {
+  if (!RANK.ok) return leaf;
+  const m = ['match', ['get', 'id']];
+  if (RANK.off.length) m.push(RANK.off, dup);
+  if (RANK.box.length) m.push(RANK.box, box);
+  return m.length > 2 ? [...m, leaf] : leaf;
+};
+/* [zoom, container: area over / value / else, inside: big / value / mid / value / else] */
+const LINE_STOPS = [[Z_APP + 0.65, 1500, 0.5, 0.35, 1200, 0.6, 250, 0.3, 0], [6.6, 4000, 0.3, 0.6, 400, 0.75, 70, 0.35, 0], [8, 800, 0.12, 0.65, 70, 0.8, 9, 0.35, 0.08], [9.2, 300, 0.05, 0.4, 9, 0.85, 2, 0.6, 0.25], [10.4, 30, 0.08, 0.7, 2, 0.9, 0.5, 0.85, 0.6], [12.5, 30, 0.05, 0.45, 2, 0.9, 0.5, 0.9, 0.9]];
 /* Over imagery (S.fillK < 1) the selected and hovered appellation must not tint the photo up close: their extra
    fill fades out with zoom and is gone by z10, where the gold outline (the -sel line layer) marks the selection
    and the land underneath shows in true colour. On the drawn map the tint stays. */
@@ -145,19 +163,19 @@ function withState(ex, kind, z) {
 }
 const kf = v => +(v * S.fillK).toFixed(3), kl = v => +Math.min(1, v * S.lineK).toFixed(3);
 function fillOpacity(fine) {
-  if (fine) { const z0 = Z_FINE - 0.3; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 0.9, withState(kf(0.2), 'fill', z0 + 0.9), 13, withState(kf(0.2), 'fill', 13)]; }
+  if (fine) { const z0 = Z_CRU; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 1.2, withState(kf(0.2), 'fill', z0 + 1.2), 13, withState(kf(0.2), 'fill', 13)]; }
   const out = ['interpolate', ['linear'], ['zoom'], Z_APP - 0.25, 0];
-  for (const st of FILL_STOPS) out.push(st[0], withState(sizeTier(st[0], st[1], kf(st[2]), st[3], kf(st[4]), kf(st[5])), 'fill', st[0]));
+  for (const st of FILL_STOPS) { const v = sizeTier(st[0], st[1], kf(st[2]), st[3], kf(st[4]), kf(st[5])); out.push(st[0], withState(byRank(0, st[0] >= 10 ? kf(0.02) : v, v), 'fill', st[0])); }
   return out;
 }
 function lineOpacity(fine) {
-  if (fine) { const z0 = Z_FINE - 0.3; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 0.9, withState(kl(0.75), 'line')]; }
+  if (fine) { const z0 = Z_CRU; return ['interpolate', ['linear'], ['zoom'], z0, 0, z0 + 0.9, withState(kl(0.4), 'line'), z0 + 2, withState(kl(0.75), 'line')]; }
   const out = ['interpolate', ['linear'], ['zoom'], Z_APP - 0.25, 0];
-  for (const st of LINE_STOPS) out.push(st[0], withState(sizeTier(st[0], st[1], kl(st[2]), st[3], kl(st[4]), kl(st[5])), 'line'));
+  for (const [z, ba, b1, b2, a1, v1, a2, v2, v3] of LINE_STOPS) out.push(z, withState(byRank(0, ['case', ['>', ['get', 'area'], ba], kl(b1), kl(b2)], sizeTier(z, a1, kl(v1), a2, kl(v2), kl(v3))), 'line'));
   return out;
 }
 function appLayers(src, fine) {
-  const minzoom = fine ? Z_FINE - 0.3 : Z_APP - 0.3;
+  const minzoom = fine ? Z_CRU : Z_APP - 0.3;
   const vis = S.layers.apps ? 'visible' : 'none';
   const L = appLayerDefs(src, fine, minzoom, vis);
   if (VEC.has(src)) for (const [, l] of L) l['source-layer'] = 'a';
@@ -349,10 +367,11 @@ async function onMapLoad() {
   bindMapEvents();
   updateReadout();
   // data that shapes the globe at rest
-  const [countries, overview] = await Promise.all(APP.early || [
+  const [countries, overview, ranking] = await Promise.all(APP.early || [
     has('data/geo/_countries.json') ? getJSON('data/geo/_countries.json') : null,
     has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null
   ]);
+  setRank(ranking);
   setCountries(countries);
   addOverview(overview);
   try { addMergedTiles(); } catch (e) { console.warn('[tiles]', e); }
@@ -408,12 +427,24 @@ function paintLand() {
   map.setPaintProperty('land-fill', 'fill-color', wine);
   if (map.getLayer('land-hi-fill')) map.setPaintProperty('land-hi-fill', 'fill-color', wine);
 }
+/* is there an appellation of this name here already on the map? Pauillac the town (or region) then steps aside */
+let _names = null;
+function sameName(name, at, near) {
+  if (!RANK.ok || !D.overview) return false;
+  if (!_names) { _names = new Map(); for (const f of D.overview.features) if (f.properties.zi < 99) { const k = fold(f.properties.name); (_names.get(k) || _names.set(k, []).get(k)).push(f.geometry.coordinates); } }
+  return (_names.get(fold(name || '')) || []).some(c => Math.abs(c[0] - at[0]) < near && Math.abs(c[1] - at[1]) < near);
+}
 function flatOverview(fc) {
   for (const f of fc.features) {
     const p = f.properties || (f.properties = {});
     p.lab = safeLabel(p.name, 'atlas-italic');
     if (!p.style) p.style = 'mixed';
     p.area = +p.area || 0;
+    const L = RANK.lab[p.id];
+    p.zi = L ? L[0] : RANK.dup.includes(p.id) ? 99 : p.area > 300 ? 5 : p.area > 20 ? 7 : p.area > 1 ? 9 : 12;
+    p.soft = (RANK.soft || []).includes(p.id) ? 1 : 0;
+    p.zo = L ? L[1] : 24;
+    p.box = p.zo < 24 ? 1 : 0;
   }
   return fc;
 }
@@ -434,22 +465,23 @@ function addOverview(fc) {
   } }, 'anchor-points');
   // appellation labels, sorted by area so big names win the collisions
   const labLayer = (id, minzoom, lo, hi, size) => ({
-    id, type: 'symbol', source: 'ov', minzoom, filter: ['all', ['>=', ['get', 'area'], lo], ['<', ['get', 'area'], hi]],
-    layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': F_IT, 'symbol-sort-key': ['-', 0, ['get', 'area']],
-      'text-size': ['interpolate', ['linear'], ['zoom'], minzoom, size, minzoom + 4, size + 3], 'text-max-width': 8, 'text-padding': 3, 'text-letter-spacing': 0.01 },
-    paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.4, 'text-halo-blur': 0.4,
+    id, type: 'symbol', source: 'ov', minzoom, filter: ['all', ['>=', ['get', 'zi'], lo], ['<=', ['get', 'zi'], hi], ['>=', ['zoom'], ['get', 'zi']], ['<=', ['zoom'], ['get', 'zo']]],
+    layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': ['case', ['==', ['get', 'box'], 1], ['literal', F_SC], ['literal', F_IT]], 'symbol-sort-key': ['-', ['*', 1e6, ['get', 'soft']], ['get', 'area']],
+      'text-size': ['interpolate', ['linear'], ['zoom'], minzoom, size, minzoom + 3, size + 4.5], 'text-max-width': 8, 'text-padding': 4, 'text-letter-spacing': ['case', ['==', ['get', 'box'], 1], 0.09, 0.01],
+      'text-variable-anchor': ['center', 'top', 'bottom'], 'text-radial-offset': 0.4 },
+    paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.7, 'text-halo-blur': 0.3,
       'text-opacity': labOpacity(minzoom) }
   });
   // placement priority goes to layers higher in the stack, so the largest areas sit on top
-  addLayerSafe(labLayer('lab-3', 8.4, 0, 20, 11.5), 'anchor-top');
-  addLayerSafe(labLayer('lab-2', 6.4, 20, 300, 12), 'anchor-top');
-  addLayerSafe(labLayer('lab-1', 4.9, 300, 30000, 12.5), 'anchor-top');
+  addLayerSafe(labLayer('lab-3', 9, 9, 24, 14), 'anchor-top');
+  addLayerSafe(labLayer('lab-2', 7, 7, 8, 13), 'anchor-top');
+  addLayerSafe(labLayer('lab-1', 4.9, 0, 6, 12.5), 'anchor-top');
   addSourceSafe('fine-lab', { type: 'geojson', data: EMPTY() });
-  addLayerSafe({ id: 'fine-lab', type: 'symbol', source: 'fine-lab', minzoom: Z_FINE + 0.8, layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none',
-    'text-field': ['format', ['get', 'lab'], {}, ['case', ['has', 'lab2'], ['concat', '\n', ['get', 'lab2']], ''], { 'font-scale': 0.78, 'text-font': ['literal', F_RG] }], 'text-font': F_IT, 'text-size': ['interpolate', ['linear'], ['zoom'], 10.5, 10.5, 14, 13], 'symbol-sort-key': ['-', 0, ['get', 'area']], 'text-max-width': 6, 'text-padding': 2 }, paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.3, 'text-opacity': ['interpolate', ['linear'], ['zoom'], Z_FINE + 0.8, 0, Z_FINE + 1.2, 0.9] } }, 'anchor-top');
+  addLayerSafe({ id: 'fine-lab', type: 'symbol', source: 'fine-lab', minzoom: Z_CRU + 0.7, layout: { visibility: S.layers.labels && S.layers.apps ? 'visible' : 'none',
+    'text-field': ['format', ['get', 'lab'], {}, ['case', ['has', 'lab2'], ['concat', '\n', ['get', 'lab2']], ''], { 'font-scale': 0.78, 'text-font': ['literal', F_RG] }], 'text-font': F_IT, 'text-size': ['interpolate', ['linear'], ['zoom'], 10.5, 10.5, 14, 13], 'symbol-sort-key': ['-', 0, ['get', 'area']], 'text-max-width': 6, 'text-padding': 2 }, paint: { 'text-color': TOK['map-label-wine'], 'text-halo-color': TOK.halo, 'text-halo-width': 1.3, 'text-opacity': ['interpolate', ['linear'], ['zoom'], Z_CRU + 0.7, 0, Z_CRU + 1.1, 0.9] } }, map.getLayer('lab-3') ? 'lab-3' : 'anchor-top');
   applyGrapeOverview();
 }
-function labOpacity(mz) { return ['interpolate', ['linear'], ['zoom'], mz, 0, mz + 0.5, S.grape && S.dim !== false ? ['case', fs('g'), 1, 0.35] : 1]; }
+function labOpacity(mz) { return ['interpolate', ['linear'], ['zoom'], mz, 0, mz + 0.25, S.grape && S.dim !== false ? ['case', fs('g'), 1, 0.35] : 1]; }
 function ovGlowOp() {
   if (S.grape && S.dim === false) return ['case', fs('g'), 0.7, TOK.dark ? 0.3 : 0.26];
   if (S.grape) return ['case', fs('g'), 0.6, 0.02];
@@ -496,7 +528,7 @@ async function addBasemapExtras() {
     const LS = baseSrc('land', ['land-hi', { type: 'geojson', data: BASE + 'data/base/countries.geojson', promoteId: 'iso2', tolerance: 0.45 }]);
     const addLayerSafe = (l, before) => addLayerSafe0({ ...l, ...LS }, before);
     addLayerSafe({ id: 'land-hi-fill', type: 'fill', source: 'land-hi', minzoom: 3.5, paint: { 'fill-color': TOK.land } }, 'grat-line');
-    addLayerSafe({ id: 'land-hi-line', type: 'line', source: 'land-hi', minzoom: 3.5, paint: { 'line-color': TOK.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 4, 0.8, 10, 1.6], 'line-opacity': 0.95 } }, 'anchor-border');
+    addLayerSafe({ id: 'land-hi-line', type: 'line', source: 'land-hi', minzoom: 3.5, paint: { 'line-color': TOK.border, 'line-width': 0.9, 'line-opacity': ['interpolate', ['linear'], ['zoom'], 6, 0.95, 8.5, 0] } }, 'anchor-border');   /* a world-scale coastline: past zoom 9 it cuts straight across bays and estuaries */
     addLayerSafe({ id: 'country-sel-hi', type: 'line', source: 'land-hi', minzoom: 3.5, filter: ['==', ['get', 'iso2'], '__none'], paint: { 'line-color': TOK.highlight, 'line-width': 1.8 } }, 'anchor-sel');
     addLayerSafe({ id: 'land-hi-hover', type: 'fill', source: 'land-hi', minzoom: 3.5, maxzoom: Z_APP + 0.5, paint: { 'fill-color': TOK.text, 'fill-opacity': ['case', fs('hover'), TOK.dark ? 0.07 : 0.05, 0] } }, 'anchor-fill');
     paintLand();
@@ -557,10 +589,10 @@ async function addBasemapExtras() {
         p.lab = safeLabel(p.name || '', 'atlas-regular');
         const rk = +(p.rank ?? p.scalerank ?? 7), w = p.wine === true || p.wine === 1;
         p.rk = rk; p.w = w ? 1 : 0;
-        p.t = (rk <= 1 || (w && rk <= 4)) ? 0 : (rk <= 3 || (w && rk <= 7)) ? 1 : 2;
+        p.t = sameName(p.name, f.geometry.coordinates, 0.2) ? 3 : (rk <= 1 || (w && rk <= 4)) ? 0 : (rk <= 3 || (w && rk <= 7)) ? 1 : 2;
       }
       addSourceSafe('towns', { type: 'geojson', data: fc });
-      for (const [t, mz] of [[0, 4.4], [1, 6.0], [2, 7.6]]) {
+      for (const [t, mz] of [[0, 4.4], [1, 6.0], [2, 7.6], [3, 13]]) {
         addLayerSafe({ id: 'towns-' + t, type: 'symbol', source: 'towns', minzoom: mz, filter: ['==', ['get', 't'], t], layout: {
           visibility: S.layers.towns && S.layers.labels ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': F_RG,
           'text-size': ['interpolate', ['linear'], ['zoom'], 5, ['case', ['==', ['get', 'w'], 1], 12, 11], 12, ['case', ['==', ['get', 'w'], 1], 14.5, 13]],
@@ -586,7 +618,7 @@ function addRegions(fc) {
   rebuildSearch();
   if (!fc || !map) return;
   addSourceSafe('regions', { type: 'geojson', data: fc, promoteId: 'id', tolerance: 0.6 });
-  const pts = { type: 'FeatureCollection', features: D.regions.filter(r => Array.isArray(r.lp)).map(r => ({ type: 'Feature', properties: { id: r.id, lab: safeLabel(r.name, 'atlas-sc'), country: r.country }, geometry: { type: 'Point', coordinates: r.lp } })) };
+  const pts = { type: 'FeatureCollection', features: D.regions.filter(r => Array.isArray(r.lp) && !sameName(r.name, r.lp, 1.2)).map(r => ({ type: 'Feature', properties: { id: r.id, lab: safeLabel(r.name, 'atlas-sc'), country: r.country }, geometry: { type: 'Point', coordinates: r.lp } })) };
   addSourceSafe('reg-pts', { type: 'geojson', data: pts, promoteId: 'id' });
   const vis = S.layers.regions ? 'visible' : 'none';
   addLayerSafe({ id: 'reg-line', type: 'line', source: 'regions', minzoom: 3.6, maxzoom: 10, layout: { visibility: vis, 'line-join': 'round' }, paint: {
@@ -597,20 +629,37 @@ function addRegions(fc) {
     'text-size': ['interpolate', ['linear'], ['zoom'], 4, 12.5, 8, 16], 'text-letter-spacing': 0.14, 'text-max-width': 9, 'text-padding': 6, 'text-allow-overlap': false },
     paint: { 'text-color': ['case', fs('hover'), TOK.highlight, TOK.text], 'text-halo-color': TOK.halo, 'text-halo-width': 1.6, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 0, 4.4, 0.92, 8.2, 0.85, 8.8, 0] } }, 'anchor-top');
 }
+/* estates wait their turn: the first growths and their like from zoom 11, other classed growths from 12, the rest from 13.
+   Opening an appellation brings in its own estates at once, and an open or highlighted estate always shows. */
+function siteFilter() {
+  const sel = S.sel && S.sel.id, cur = /^site-/.test(APP.cur || '') ? [APP.cur] : [];
+  const keep = [...new Set(cur.concat(S.siteKeep || []))];
+  return ['any', ['>=', ['zoom'], ['get', 'mz']], ['all', ['==', ['get', 'app'], sel || '__'], ['<', ['get', 'mz'], 99]], ['in', ['get', 'id'], ['literal', keep]]];
+}
+let _sfKey = '';
+function updateSiteFilter() {
+  if (!map || !map.getLayer('site-icon')) return;
+  const f = siteFilter(), k = JSON.stringify(f);
+  if (k !== _sfKey) { _sfKey = k; map.setFilter('site-icon', f); }
+}
 function addSites(fc) {
   setSites(fc);
   vmEmit('data:sites', D.sites);
   rebuildSearch();
   if (!fc || !map) return;
-  for (const f of fc.features) { const p = f.properties; p.lab = safeLabel(p.name, 'atlas-regular'); if (!KIND_SHAPE[p.kind]) p.kind = 'vineyard'; }
+  for (const f of fc.features) {
+    const p = f.properties, r = RANK.site[p.id] || [13, 3];
+    p.lab = safeLabel(p.name, 'atlas-regular'); if (!KIND_SHAPE[p.kind]) p.kind = 'vineyard';
+    p.mz = RANK.gone.has(p.id) ? 99 : RANK.ok ? r[0] : 10; p.tr = r[1];
+  }
   addSourceSafe('sites', { type: 'geojson', data: fc, promoteId: 'id' });
-  addLayerSafe({ id: 'site-icon', type: 'symbol', source: 'sites', minzoom: 8, layout: {
-    visibility: S.layers.sites ? 'visible' : 'none', 'icon-image': ['concat', 'k-', ['get', 'kind']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 8, 0.62, 12, 0.95],
-    'icon-allow-overlap': ['step', ['zoom'], false, 11, true], 'icon-padding': 1,
-    'text-field': ['step', ['zoom'], '', 10, ['get', 'lab']], 'text-font': F_RG, 'text-size': 11.5, 'text-optional': true,
+  addLayerSafe({ id: 'site-icon', type: 'symbol', source: 'sites', minzoom: 10, filter: siteFilter(), layout: {
+    visibility: S.layers.sites ? 'visible' : 'none', 'icon-image': ['concat', 'k-', ['get', 'kind']], 'icon-size': ['interpolate', ['linear'], ['zoom'], 10, 0.6, 14, 0.95],
+    'icon-allow-overlap': ['step', ['zoom'], false, 14, true], 'icon-padding': 2,
+    'text-field': ['get', 'lab'], 'text-font': F_RG, 'text-size': ['interpolate', ['linear'], ['zoom'], 11, 11.5, 14, 13], 'text-optional': ['step', ['zoom'], false, 14, true],
     'text-variable-anchor': ['left', 'right', 'top', 'bottom'], 'text-radial-offset': 0.8, 'text-justify': 'auto', 'text-max-width': 9,
-    'symbol-sort-key': ['match', ['get', 'kind'], 'grand_cru', 0, 'premier_cru', 1, 'chateau', 2, 'estate', 2, 'quinta', 2, 'house', 3, 5] },
-    paint: { 'text-color': TOK.text, 'text-halo-color': TOK.halo, 'text-halo-width': 1.4, 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 8, 0, 8.5, 1] } }, 'anchor-top');
+    'symbol-sort-key': ['+', ['*', 10, ['get', 'tr']], ['match', ['get', 'kind'], 'grand_cru', 0, 'premier_cru', 1, 'chateau', 2, 'estate', 2, 'quinta', 2, 'house', 3, 5]] },
+    paint: { 'text-color': TOK.text, 'text-halo-color': TOK.halo, 'text-halo-width': 1.4, 'icon-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0, 10.4, 1] } }, map.getLayer('fine-lab') ? 'fine-lab' : 'anchor-top');
 }
 function addExtra(fc) {
   setExtra(fc);
@@ -866,6 +915,7 @@ function setSel(id) {
   if (S.sel) stateSet(S.sel, { sel: false });
   S.sel = id ? { src: srcFor(id), id } : null;
   if (S.sel) stateSet(S.sel, { sel: true });
+  updateSiteFilter();
 }
 function selectCountry(iso) {
   S.selCountry = iso;
@@ -877,7 +927,7 @@ function applyGrapeOverview() {
   if (!map || !map.getSource('ov')) return;
   map.removeFeatureState({ source: 'ov' });
   if (S.grapeSet) for (const id of S.grapeSet) map.setFeatureState({ source: 'ov', id }, { g: true });
-  for (const [id, mz] of [['lab-1', 4.9], ['lab-2', 6.4], ['lab-3', 8.4]]) if (map.getLayer(id)) map.setPaintProperty(id, 'text-opacity', labOpacity(mz));
+  for (const [id, mz] of [['lab-1', 4.9], ['lab-2', 7], ['lab-3', 9]]) if (map.getLayer(id)) map.setPaintProperty(id, 'text-opacity', labOpacity(mz));
   if (map.getLayer('ov-glow')) {
     const op = (a) => ['interpolate', ['linear'], ['zoom'], 3.6, a, 5.6, 0];
     map.setPaintProperty('ov-glow', 'circle-opacity', op(ovGlowOp()));
@@ -1150,7 +1200,10 @@ function hitTest(point, touch) {
       const seen = new Map();
       for (const f of apps) if (!seen.has(f.properties.id)) seen.set(f.properties.id, f);
       const stack = [...seen.values()].sort((a, b) => (b.properties.area || 0) - (a.properties.area || 0)).map(f => f.properties.id);
-      const top = stack[stack.length - 1];
+      /* the smallest one the map is naming at this zoom: a tap on the Médoc from afar opens the Médoc, not a commune
+         too small to see yet, and never the lesser twin of a shared boundary */
+      const shown = stack.filter(id => !RANK.off?.includes(id) && (RANK.lab[id] ? RANK.lab[id][0] <= z + 0.6 : z >= Z_CRU + 0.5 || seen.get(id).source !== 'vt-fine'));
+      const top = shown.pop() || stack[stack.length - 1];
       return { type: 'app', id: top, ref: { src: seen.get(top).source, id: top }, stack };
     }
     const reg = q(['reg-line'], [[point.x - 5, point.y - 5], [point.x + 5, point.y + 5]]);

@@ -264,6 +264,7 @@ function layoutNav() {
 /* ---------- highlight ---------- */
 function siteRings(ids) {
   if (!map) return;
+  S.siteKeep = ids; updateSiteFilter();
   const fc = { type: 'FeatureCollection', features: ids.map(id => D.siteById.get(id)).filter(s => s && s.lon != null).map(s => ({ type: 'Feature', properties: { id: s.id }, geometry: { type: 'Point', coordinates: [s.lon, s.lat] } })) };
   if (!map.getSource('vmhl-sites')) {
     if (!fc.features.length) return;
