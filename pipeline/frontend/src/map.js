@@ -349,7 +349,7 @@ async function onMapLoad() {
   bindMapEvents();
   updateReadout();
   // data that shapes the globe at rest
-  const [countries, overview] = await Promise.all([
+  const [countries, overview] = await Promise.all(APP.early || [
     has('data/geo/_countries.json') ? getJSON('data/geo/_countries.json') : null,
     has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null
   ]);

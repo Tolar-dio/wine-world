@@ -418,7 +418,8 @@ function appData(id) {
 async function showApp(id, opts, n) {
   setView(null);
   APP.loadGlobals();
-  await Promise.race([APP.loadIndex(), sleep(2500)]);
+  /* an appellation is in the first half of the index; only a single vineyard has to wait for the second */
+  await Promise.race([APP.loadIndexCore().then(() => D.byId.has(id) ? null : APP.loadIndex()), sleep(2500)]);
   if (n !== _routeN) return;
   const iso = id.slice(0, 2);
   let a = appData(id);
@@ -1426,6 +1427,8 @@ function boot() {
   const hint = bindChrome();
   setTimeout(() => { $('#app').dataset.ready = '1'; }, 9000);   /* never leave the veil up on a stalled connection */
   renderLegend();
+  /* fetched alongside the map library's own start-up, not after it */
+  if (has('data/geo/_countries.json')) APP.early = [getJSON('data/geo/_countries.json'), has('data/geo/_overview.geojson') ? getJSON('data/geo/_overview.geojson') : null];
   try {
     initMap();
     map.on('moveend', () => APP.emit('mapmove'));
@@ -1443,7 +1446,15 @@ function boot() {
     const h0 = decodeURIComponent(location.hash.slice(1));
     // module views (journal, photo review...) route at once; places wait for the country list, so a deep link
     // can fly to the right place
-    if (typeof viewFor === 'function' && viewFor(h0)) go();
+    const place = !(typeof viewFor === 'function' && viewFor(h0));
+    if (place) {
+      APP.loadIndexCore().then(() => { if (/^[a-z]{2}-/.test(h0) && !D.byId.has(h0)) APP.loadIndex(); });
+      if (/^[a-z]{2}(-|$)|^(site|region)-/.test(h0)) {   /* a shared link opens its panel at once, in outline */
+        openSheet(isPhone() ? 'half' : null);
+        renderSheet('<div class="skel" role="status" aria-label="Loading"><i></i><i></i><i></i><i></i><i></i></div>', '');
+      }
+    }
+    if (!place) go();
     else if (map) { let done = false; const once = () => { if (!done) { done = true; setTimeout(go, 30); } }; APP.on('countries', once); setTimeout(once, 8000); } else go();
   }
   // second wave of reference data once the globe is up

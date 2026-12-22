@@ -107,3 +107,6 @@
 @media (max-width: 380px) { .views button { font-size: 12.5px; padding: 7px 1px 5px; } }
 @media (prefers-reduced-motion: reduce) { #veil i, #bar::before, .ph-hero, .ph-th, .gd-cover, .gd-hero { animation: none !important; } }
 @media (min-width: 721px) { #app .gd-welcome { top: calc(var(--top) + 104px); bottom: auto; left: var(--gut-l); width: 380px; box-sizing: border-box; } }
+.skel { display: grid; gap: 14px; }
+.skel i { height: 13px; border-radius: 3px; background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--panel) 70%, transparent) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat, var(--panel-2); animation: shim 1.4s linear infinite; }
+.skel i:nth-child(1) { width: 34%; } .skel i:nth-child(2) { width: 68%; height: 32px; } .skel i:nth-child(3) { margin-top: 10px; } .skel i:nth-child(5) { width: 80%; }
