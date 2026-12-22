@@ -376,7 +376,7 @@ function setSystems(j) {
 }
 
 /* ---------- search ---------- */
-const SEARCH = { items: [], by: new Map() };
+const SEARCH = { items: [], by: new Map(), dirty: false };
 function searchAdd(type, list) {
   SEARCH.items = SEARCH.items.filter(x => x.t !== type);
   for (const x of list) {
@@ -404,6 +404,7 @@ const TYPE_BOOST = { country: 14, grape: 10, region: 9, app: 4, site: 2, term: 3
 function search(q, limit = 24) {
   const f = fold(q);
   if (!f) return [];
+  if (SEARCH.dirty) buildSearch();
   const toks = f.split(' ');
   const out = [];
   for (const it of SEARCH.items) {
@@ -457,7 +458,12 @@ function placeCtx(a) {
   const par = a.parent && (D.byId.get(a.parent) || D.feat.get(a.parent));
   return par ? par.name : '';
 }
-function rebuildSearch() {
+/* building the search list folds and splits some 14,000 names; six data files each used to trigger it while the
+   globe was turning. Now a change only marks the list stale, and the next search (or an idle moment after the
+   search box is focused) builds it once. */
+function rebuildSearch() { SEARCH.dirty = true; }
+function buildSearch() {
+  SEARCH.dirty = false;
   searchAdd('country', Object.entries(D.countries).map(([iso, m]) => ({ id: iso, name: m.name || countryName(iso), meta: m.tier ? TIER[m.tier] || 'Country' : 'Country' })));
   const same = new Map();
   for (const a of D.index) { const k = a.country + '|' + fold(a.name); same.set(k, (same.get(k) || 0) + 1); }

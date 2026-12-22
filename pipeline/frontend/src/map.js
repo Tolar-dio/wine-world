@@ -265,7 +265,7 @@ function addIcons() {
 /* Glyphs ship as one JSON of base64 PBFs (the host does not serve .pbf). A custom protocol hands MapLibre
    each range; a range we do not have gets an empty glyph set, which is a valid PBF (zero bytes), so no error. */
 let _glyphs = null;
-function glyphJSON() {
+function _oldGlyphs() {
   if (!_glyphs) _glyphs = fetch(BASE + 'fonts/glyphs.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   return _glyphs;
 }
@@ -278,8 +278,10 @@ function registerGlyphProtocol() {
     if (!m) return { data: new ArrayBuffer(0) };
     const stack = decodeURIComponent(m[1]).split(',')[0].trim(), range = m[2], key = stack + '/' + range;
     if (_glyphBuf.has(key)) return { data: _glyphBuf.get(key).slice(0) };
-    const all = await glyphJSON();
-    const b64 = all?.[stack]?.[range];
+    const start = +range.split('-')[0];
+    if (!GLYPHS[stack] || !GLYPHS[stack].has(start)) return { data: new ArrayBuffer(0) };
+    let b64 = await fetch(`${BASE}fonts/g/${stack}-${start}.txt`).then(r => (r.ok ? r.text() : null)).catch(() => null);
+    if (!b64) b64 = (await _oldGlyphs())?.[stack]?.[range];
     if (!b64) return { data: new ArrayBuffer(0) };
     const bin = atob(b64), u8 = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -362,9 +364,19 @@ async function onMapLoad() {
   if (z0 >= 2.4 || location.hash.length > 1) wave2(); else {
     const onZ = () => { if (map.getZoom() >= 2.4) { map.off('zoom', onZ); wave2(); } };
     map.on('zoom', onZ);
-    setTimeout(() => requestIdle(wave2, 500), 6000);
+    setTimeout(() => requestIdle(() => APP.loadIndexCore(), 500), 6000);
   }
   checkViewport();
+  revealGlobe();
+}
+/* the globe fades in once, complete, instead of arriving piece by piece */
+function revealGlobe() {
+  const app = $('#app');
+  if (app.dataset.ready) return;
+  let done = false;
+  const go = () => { if (done) return; done = true; app.dataset.ready = '1'; };
+  map.once('idle', go);
+  setTimeout(go, 1400);
 }
 let _wave2 = false;
 function wave2() { if (_wave2 || !map) return; _wave2 = true; addBasemapExtras(); loadSecondary(); }
@@ -972,7 +984,7 @@ function camPad() {
   if (MQ.phone.matches) {
     p.left = p.right = 24;
     if (sheetOpen) p.bottom = (parseFloat(getComputedStyle($('#app')).getPropertyValue('--sheet-h')) || 0) + 20;
-    else p.bottom = ($('#cartouche').offsetHeight || 0) + 24;
+    else p.bottom = ($('#cartouche').offsetHeight || 0) + tabH() + 24;
   } else {
     p.left = Math.max(40, mast.right - app.left > app.width * 0.5 ? 40 : 40);
     if (sheetOpen) p.right = ($('#sheet').offsetWidth || 440) + 40;
@@ -1077,8 +1089,11 @@ function move(cam, opts = {}) {
 let _spin = 0, _spinLast = 0;
 function startSpin() {
   if (MQ.rm.matches || S.interacted || store.get('view', null)) return;
+  let t0 = 0;
   const step = t => {
     if (S.interacted) return;
+    t0 = t0 || t;
+    if (t - t0 > 60000) return;   /* a minute of turning is a welcome; after that it only drains the battery */
     if (_spinLast && !map.isMoving()) {
       const dt = Math.min(64, t - _spinLast);
       const c = map.getCenter();
@@ -1197,6 +1212,7 @@ function bindMapEvents() {
   });
   map.getCanvas().addEventListener('mouseleave', () => { setHover(null); $('#tip').hidden = true; });
   map.on('click', e => {
+    if (APP.tapFirst && !VMX.tap && APP.tapFirst(e)) return;
     if (!VMX.tap) {
       const lt = layerTapHit(e.point, !MQ.hover.matches, false);
       if (lt) { $('#tip').hidden = true; try { lt.reg.fn({ feature: lt.feature, features: lt.features, lngLat: e.lngLat, point: e.point }); } catch (er) { console.warn('[VM layer tap]', er); } return; }

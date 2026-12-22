@@ -167,8 +167,18 @@ PMTILES = "3.2.1"
 
 
 def tiles_hash():
-    """short hash of the tile archives, appended to their URLs so caches never mix two builds"""
-    import hashlib
+    """short hash of the tile archives, appended to their URLs so caches never mix two builds. tiles.lock.json maps a
+    content key (names, sizes, first and last 64 KB) to the published hash, so a fresh checkout does not change it"""
+    lock = ROOT / "frontend" / "tiles.lock.json"
+    k = hashlib.sha1()
+    for p in sorted((SITE / "data" / "tiles").glob("*.pmtiles")):
+        with open(p, "rb") as f:
+            k.update(f"{p.name}:{p.stat().st_size}:".encode() + f.read(65536))
+            f.seek(max(0, p.stat().st_size - 65536))
+            k.update(f.read())
+    known = json.loads(lock.read_text()) if lock.exists() else {}
+    if k.hexdigest() in known:
+        return known[k.hexdigest()]
     h = hashlib.sha1()
     d = SITE / "data" / "tiles"
     for p in sorted(d.glob("*.pmtiles")) if d.exists() else []:
@@ -187,6 +197,9 @@ def arg(name, default=None):
 if __name__ == "__main__":
     GLYPHS.update(pack_glyphs())
     print(f"wrote {GLYPHS_OUT} ({GLYPHS_OUT.stat().st_size / 1024:.0f} KB, " + ", ".join(f"{k}: {len(v)} ranges" for k, v in GLYPHS.items()) + ")")
+    sys.path.insert(0, str(ROOT / "frontend"))
+    import build_light
+    print(f"wrote the light index, glyph ranges and climate table ({build_light.write(SITE, GLYPHS)} places)")
     out_dir = arg("--out")
     if out_dir:
         # a private build for another engineer: DIR/index.html (artifact mode) and DIR/gh.html (Pages mode);

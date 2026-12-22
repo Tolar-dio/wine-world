@@ -138,7 +138,7 @@
   width: min(560px, calc(100% - var(--gut-l) - var(--gut-r) - var(--ctl) - 24px));
   padding: 10px 14px 12px; display: grid; gap: 8px;
   background: var(--panel-glass); border: 1px solid var(--rule-strong); border-radius: 3px;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+ 
   box-shadow: 0 10px 30px var(--shadow);
 }
 #app[data-dock] .cartouche { display: none; }

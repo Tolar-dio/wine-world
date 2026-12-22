@@ -15,9 +15,23 @@ const APP = {
     clearTimeout(this._tt); this._tt = setTimeout(() => { t.hidden = true; }, 2800);
   },
   _idx: null,
+  /* the appellation index comes in two columnar parts: 2,600 appellations first, then 10,000 single vineyards */
+  _core: null,
+  loadIndexCore() {
+    if (this._core) return this._core;
+    if (!has('data/geo/_idx_core.json')) return (this._core = Promise.resolve(null));
+    this._core = getJSON('data/geo/_idx_core.json').then(j => {
+      const list = rowsOf(j);
+      if (list && !D.indexLoaded) { setIndex(list); D.indexLoaded = false; D.indexCore = true; rebuildSearch(); this.emit('index-core'); }
+      return list;
+    });
+    return this._core;
+  },
   loadIndex() {
     if (this._idx) return this._idx;
-    this._idx = (has('data/geo/_index.json') ? getJSON('data/geo/_index.json') : Promise.resolve(null)).then(list => {
+    const split = has('data/geo/_idx_core.json') && has('data/geo/_idx_fine.json');
+    const whole = () => has('data/geo/_index.json') ? getJSON('data/geo/_index.json') : Promise.resolve(null);
+    this._idx = (split ? Promise.all([this.loadIndexCore(), getJSON('data/geo/_idx_fine.json')]).then(([a, b]) => { const f = rowsOf(b); return a && f ? a.concat(f) : whole(); }) : whole()).then(list => {
       if (list) setIndex(list);
       else rebuildIndexFromFeatures();
       if (list && map && map.getSource('ov') && !(D.overview && D.overview.features.length)) {
@@ -52,8 +66,14 @@ const APP = {
     return this._more;
   }
 };
+function rowsOf(j) {
+  if (!j || !j.c) return null;
+  const ks = Object.keys(j.c), out = new Array(j.n);
+  for (let i = 0; i < j.n; i++) { const o = {}; for (const k of ks) { const v = j.c[k][i]; if (v !== null || k === 'parent') o[k] = v; } out[i] = o; }
+  return out;
+}
 function rebuildIndexFromFeatures() {
-  if (D.indexLoaded) return;
+  if (D.indexLoaded || D.indexCore) return;
   D.index = [...D.feat.values()].map(p => ({ id: p.id, name: p.name, alt: p.alt, country: p.country, cat: p.cat, subcat: p.subcat, area: p.area, parent: p.parent, lp: p.lp, bbox: p.bbox, bq: p.bq, style: p.style, prof: p.prof }));
   const keep = D.index; setIndex(keep); D.indexLoaded = false;
   rebuildSearch();
@@ -104,19 +124,23 @@ const H = {
 /* ---------- sheet ---------- */
 const SHEET = { snap: 'closed', drag: null };
 const isPhone = () => MQ.phone.matches;
+const tabH = () => { const n = $('.views'); return isPhone() && n ? n.offsetHeight : 0; };
 function snapHeights() {
   const app = $('#app');
   const Hh = app.clientHeight;
   const mast = $('.mast');
-  const top = mast.offsetTop + mast.offsetHeight + 8;
-  return { peek: Math.round(Math.min(Hh * 0.4, 208)), half: Math.round(Hh * 0.54), full: Math.max(240, Hh - top) };
+  const top = mast.offsetTop + mast.offsetHeight + 8, tab = tabH();
+  /* heights are measured from the bottom of the screen, tab bar included */
+  return { peek: Math.round(Math.min(Hh * 0.4, 184 + tab)), half: Math.round(Hh * 0.56), full: Math.max(240, Hh - top) };
 }
 function setSnap(name, px) {
   const app = $('#app');
   SHEET.snap = name;
   app.dataset.snap = name;
   if (!isPhone()) { app.style.removeProperty('--sheet-h'); return; }
-  const h = px ?? snapHeights()[name];
+  /* the sheet is laid out once, at full height, and slides on a transform, so opening and dragging never reflow it */
+  const hs = snapHeights(), h = px ?? hs[name];
+  app.style.setProperty('--sheet-full', hs.full + 'px');
   app.style.setProperty('--sheet-h', h + 'px');
   const b = $('#snap');
   b.hidden = false;
@@ -160,13 +184,17 @@ function closeSheet(keepHash) {
   if (!keepHash && location.hash) {
     try { history.replaceState(null, '', location.href.replace(/#.*$/, '')); } catch (e) { location.hash = ''; }
   }
-  $('#q').focus({ preventScroll: true });
+  /* hand focus back to the map. Focusing the search box here opened the keyboard on phones each time a panel closed. */
+  const a = document.activeElement;
+  if (a && a !== document.body && a.blur) a.blur();
+  if (!isPhone()) $('#map .maplibregl-canvas')?.focus({ preventScroll: true });
 }
 function renderSheet(html, crumb) {
   const body = $('#sheet-body');
   _secRun++;
   body.innerHTML = html;
   body.scrollTop = 0;
+  if (!(APP._opts && APP._opts.refresh)) { body.classList.remove('enter'); void body.offsetWidth; body.classList.add('enter'); }
   $('#sheet-crumb').textContent = crumb || '';
   $('#back').hidden = APP.hist.length === 0;
   if (APP._restore && APP._restore.key === APP.cur) { const r = APP._restore; APP._restore = null; restoreScroll(r); }
@@ -241,29 +269,35 @@ function bindSheetDrag() {
   const sh = $('#sheet'), app = $('#app');
   const start = (y, src) => {
     if (!isPhone()) return false;
-    SHEET.drag = { y0: y, h0: sh.getBoundingClientRect().height, t0: performance.now(), y, src };
+    const hs = snapHeights();
+    const vis = app.getBoundingClientRect().bottom - sh.getBoundingClientRect().top;   /* mid-flight is fine: it is caught where it is */
+    SHEET.drag = { y0: y, h0: vis, h: vis, hs, t0: performance.now(), y, vy: 0, src };
     sh.classList.add('dragging');
     return true;
   };
   const moveTo = y => {
     const d = SHEET.drag; if (!d) return;
-    d.vy = (y - d.y) / Math.max(1, performance.now() - (d.t || d.t0)); d.y = y; d.t = performance.now();
-    const hs = snapHeights();
-    const h = clamp(d.h0 - (y - d.y0), 60, hs.full);
-    app.style.setProperty('--sheet-h', h + 'px');
+    const now = performance.now(), dt = now - (d.t || d.t0);
+    if (dt > 0) { d.vy = d.vy * 0.35 + ((y - d.y) / dt) * 0.65; d.t = now; }
+    d.y = y;
+    let h = d.h0 - (y - d.y0);
+    if (h > d.hs.full) h = d.hs.full + (h - d.hs.full) * 0.18;   /* rubber band past the top */
+    d.h = Math.max(40, h);
+    if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if (SHEET.drag === d) sh.style.transform = `translate3d(0,${(d.hs.full - d.h).toFixed(1)}px,0)`; });
   };
   const end = () => {
     const d = SHEET.drag; if (!d) return;
     SHEET.drag = null;
+    if (d.raf) cancelAnimationFrame(d.raf);
     sh.classList.remove('dragging');
-    const h = sh.getBoundingClientRect().height, hs = snapHeights();
-    const v = d.vy || 0;
+    requestAnimationFrame(() => { sh.style.transform = ''; });   /* from the finger's position to the snap, on the transition */
+    const hs = d.hs;
+    const v = performance.now() - (d.t || 0) > 90 ? 0 : d.vy || 0;   /* a pause before letting go is not a flick */
+    const h = d.h, names = ['peek', 'half', 'full'];
     if (Math.abs(d.y - d.y0) < 6 && d.src === 'handle') { setSnap(SHEET.snap === 'peek' ? 'half' : SHEET.snap === 'half' ? 'full' : 'half'); return; }
-    if (h < hs.peek * 0.7 || (v > 0.9 && SHEET.snap === 'peek')) { closeSheet(); return; }
-    let target;
-    if (v > 0.6) target = h > hs.half ? 'half' : 'peek';
-    else if (v < -0.6) target = h < hs.half ? 'half' : 'full';
-    else target = ['peek', 'half', 'full'].reduce((a, b) => Math.abs(hs[b] - h) < Math.abs(hs[a] - h) ? b : a);
+    if (h < hs.peek * 0.72 || (v > 0.5 && h <= hs.peek)) { closeSheet(); return; }
+    /* a flick goes to the next stop in its direction; a slow drag settles on the nearest one */
+    const target = v > 0.5 ? names.filter(k => hs[k] < h).pop() || 'peek' : v < -0.5 ? names.find(k => hs[k] > h) || 'full' : ['peek', 'half', 'full'].reduce((a, b) => Math.abs(hs[b] - h) < Math.abs(hs[a] - h) ? b : a);
     setSnap(target);
   };
   for (const el of [$('#handle'), $('#sheet-bar')]) {
@@ -277,16 +311,22 @@ function bindSheetDrag() {
   }
   // pull the content down from its top to collapse
   const body = $('#sheet-body');
-  let ty = null, armed = false;
-  body.addEventListener('touchstart', e => { ty = e.touches[0].clientY; armed = body.scrollTop <= 0; }, { passive: true });
+  // and from a half-open sheet, push it up to open it fully; the content scrolls once the sheet is full
+  let ty = null, tx = 0, armed = false, dir = '';
+  body.addEventListener('touchstart', e => {
+    ty = e.touches[0].clientY; tx = e.touches[0].clientX; dir = '';
+    armed = e.touches.length === 1 && body.scrollTop <= 0 && !e.target.closest('input,select,textarea,canvas,[data-nodrag]');
+  }, { passive: true });
   body.addEventListener('touchmove', e => {
     if (!isPhone() || ty == null) return;
-    const y = e.touches[0].clientY;
-    if (!SHEET.drag && armed && y - ty > 8 && body.scrollTop <= 0) start(ty, 'body');
-    if (!SHEET.drag && SHEET.snap !== 'full' && ty - y > 10 && body.scrollTop <= 0 && body.scrollHeight > body.clientHeight + 4) { /* let it scroll */ }
-    if (SHEET.drag) { e.preventDefault(); moveTo(y); }
+    const y = e.touches[0].clientY, dy = y - ty, dx = e.touches[0].clientX - tx;
+    if (!dir && (dx || dy)) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (!SHEET.drag && armed && dir === 'y' && body.scrollTop <= 0 && e.cancelable && (dy > 0 || SHEET.snap !== 'full')) start(ty, 'body');
+    if (SHEET.drag) { if (e.cancelable) e.preventDefault(); moveTo(y); }
   }, { passive: false });
-  body.addEventListener('touchend', () => { ty = null; if (SHEET.drag) end(); });
+  const lift = () => { ty = null; if (SHEET.drag) end(); };
+  body.addEventListener('touchend', lift);
+  body.addEventListener('touchcancel', lift);
   $('#snap').addEventListener('click', () => setSnap(SHEET.snap === 'full' ? 'half' : 'full'));
   $('#close').addEventListener('click', () => closeSheet());
   $('#back').addEventListener('click', () => {
@@ -363,6 +403,7 @@ async function route() {
 function setView(v) {
   APP.view = v;
   for (const b of $$('.views button')) b.setAttribute('aria-pressed', String(b.dataset.view === v || (v === 'about' && false)));
+  if (typeof syncMore === 'function') syncMore();
   if (v !== 'timeline') { $('#strip').hidden = true; $('#app').dataset.strip = 'off'; }
   if (v !== 'grapes' && S.grapeSet && (!VMX.hlOwner || VMX.hlOwner === 'grape')) clearGrape();
   const body = $('#sheet-body'); if (body && !VMX.views.has(v)) delete body.dataset.view;
@@ -1307,7 +1348,14 @@ function pickResult(i) {
 function bindSearch() {
   const q = $('#q');
   let t = 0;
-  q.addEventListener('focus', () => { wave2(); APP.loadIndex(); APP.loadGlobals(); APP.loadReference(); if (q.value) renderResults(); });
+  q.addEventListener('focus', () => {
+    wave2();
+    APP.loadIndexCore().then(() => requestIdle(() => { if (SEARCH.dirty) buildSearch(); }, 50));
+    Promise.all([APP.loadIndex(), APP.loadGlobals(), APP.loadReference()]).then(() => requestIdle(() => { if (SEARCH.dirty) buildSearch(); }, 50));
+    if (q.value) renderResults();
+  });
+  const again = () => { if (q.value && document.activeElement === q) renderResults(); };
+  APP.on('index-core', again); APP.on('index', again); APP.on('globals', again);
   q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(renderResults, 50); });
   q.addEventListener('keydown', e => {
     const ul = $('#results');
@@ -1345,7 +1393,7 @@ function bindChrome() {
   $('#compass').addEventListener('click', () => map?.easeTo({ bearing: 0, ...(S.keepCam ? {} : { pitch: 0 }), duration: MQ.rm.matches ? 0 : 400 }));
   $('#home').addEventListener('click', () => { if (!map) return; stopSpin(); move({ center: [map.getCenter().lng, 30], zoom: isPhone() ? 1.2 : 2.05 }); });
   const lt = $('#legend-toggle');
-  const setLeg = c => { $('#legend').dataset.collapsed = String(c); lt.textContent = c ? 'Show key' : 'Hide key'; lt.setAttribute('aria-expanded', String(!c)); store.set('legend', c); };
+  const setLeg = c => { $('#legend').dataset.collapsed = String(c); lt.textContent = c ? 'Key' : 'Hide key'; lt.setAttribute('aria-expanded', String(!c)); store.set('legend', c); };
   setLeg(store.get('legend', isPhone()));
   lt.addEventListener('click', () => setLeg($('#legend').dataset.collapsed !== 'true'));
   APP.on('mode', renderLegend);
@@ -1376,6 +1424,7 @@ function boot() {
   try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
   readTokens();
   const hint = bindChrome();
+  setTimeout(() => { $('#app').dataset.ready = '1'; }, 9000);   /* never leave the veil up on a stalled connection */
   renderLegend();
   try {
     initMap();
@@ -1384,6 +1433,7 @@ function boot() {
   } catch (e) {
     console.warn('[boot] map unavailable:', e.message);
     $('#nomap').hidden = false;
+    $('#app').dataset.ready = '1';
     $('#ctl').hidden = true;
     APP.loadIndex(); APP.loadGlobals();
     getJSON('data/geo/_countries.json').then(j => { if (j) { for (const [k, v] of Object.entries(j)) D.countries[k] = v; D.countriesLoaded = true; rebuildSearch(); } });
@@ -1398,6 +1448,7 @@ function boot() {
   }
   // second wave of reference data once the globe is up
   // grapes and the glossary are fetched when first needed (search, a profile, the grape view), or when idle
-  setTimeout(() => (window.requestIdleCallback || (f => f()))(() => APP.loadGlobals(), { timeout: 4000 }), 9000);
+  // (after the first touch: someone who only glances at the globe should not download the reference shelf)
+  addEventListener('pointerdown', () => setTimeout(() => requestIdle(() => APP.loadGlobals(), 500), 1500), { once: true, passive: true });
 }
 /* boot() is called from boot.js, after vm.js and the modules have registered */

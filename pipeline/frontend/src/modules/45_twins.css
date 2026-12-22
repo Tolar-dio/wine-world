@@ -1,0 +1,17 @@
+/* modules/45_twins.css */
+.tw-list { list-style: none; margin: 0; padding: 0; }
+.tw-list li { border-bottom: 1px solid var(--rule); }
+.tw-list .row { align-items: center; gap: 10px; }
+.tw-dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, #b9b6ac calc(var(--d) * 100%), var(--accent)); }
+.tw-list .row-meta { font-family: var(--f-sc); font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.tw-sum { margin: 0; line-height: 1.5; }
+.tw-sum b { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: 1.15em; }
+#tw-out > * + * { margin-top: 12px; }
+.tw-warm { display: grid; gap: 6px; }
+.tw-warm label { font-size: 15px; }
+.tw-key { display: flex; align-items: center; gap: 10px; font-family: var(--f-sc); font-size: 13.5px; color: var(--muted); margin-top: 10px !important; }
+.tw-key i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #8e1f3b, #c8553a 35%, #dba45a 62%, #b9b6ac); }
+:root[data-theme="dark"] .tw-key i { background: linear-gradient(90deg, #ffe08a, #e8a13c 35%, #b05a4a 62%, #5a4a6a); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tw-key i { background: linear-gradient(90deg, #ffe08a, #e8a13c 35%, #b05a4a 62%, #5a4a6a); } }
+.chip small { color: var(--muted); font-size: 12px; }
+#app[data-twins] .cartouche .legend, #app[data-twins] .cartouche .hint { display: none !important; }

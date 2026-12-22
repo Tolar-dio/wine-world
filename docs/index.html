@@ -41,7 +41,7 @@
   --muted: #5d6577;
   --faint: #8a91a0;
   --panel: #fbfaf7;
-  --panel-glass: rgba(251, 250, 247, .94);
+  --panel-glass: rgba(251, 250, 247, .965);
   --panel-2: #f1efe8;
   --accent: #8e1f3b;
   --accent-ink: #fbfaf7;
@@ -105,7 +105,7 @@
     --muted: #9aa1b2;
     --faint: #6f7689;
     --panel: #151a28;
-    --panel-glass: rgba(21, 26, 40, .94);
+    --panel-glass: rgba(21, 26, 40, .965);
     --panel-2: #1c2233;
     --accent: #d65a73;
     --accent-ink: #151a28;
@@ -145,7 +145,7 @@
   --muted: #9aa1b2;
   --faint: #6f7689;
   --panel: #151a28;
-  --panel-glass: rgba(21, 26, 40, .94);
+  --panel-glass: rgba(21, 26, 40, .965);
   --panel-2: #1c2233;
   --accent: #d65a73;
   --accent-ink: #151a28;
@@ -219,7 +219,7 @@ a { color: var(--accent); text-underline-offset: 2px; text-decoration-thickness:
   background: var(--panel-glass);
   border: 1px solid var(--rule-strong);
   border-radius: 3px;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ 
 }
 .search-box:focus-within { border-color: var(--highlight); }
 .search-box svg { flex: none; color: var(--muted); }
@@ -254,7 +254,7 @@ a { color: var(--accent); text-underline-offset: 2px; text-decoration-thickness:
   display: flex; gap: 0; align-items: stretch;
   background: var(--panel-glass);
   border: 1px solid var(--rule-strong); border-radius: 3px;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ 
   overflow-x: auto; scrollbar-width: none;
 }
 .views::-webkit-scrollbar { display: none; }
@@ -279,7 +279,7 @@ a { color: var(--accent); text-underline-offset: 2px; text-decoration-thickness:
   display: flex; flex-direction: column; gap: 6px;
   transition: right .35s var(--ease), opacity .2s;
 }
-.ctl-group { display: flex; flex-direction: column; background: var(--panel-glass); border: 1px solid var(--rule-strong); border-radius: 3px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.ctl-group { display: flex; flex-direction: column; background: var(--panel-glass); border: 1px solid var(--rule-strong); border-radius: 3px; }
 .ctl button { width: var(--ctl); height: var(--ctl); display: grid; place-items: center; color: var(--text); }
 .ctl-group button + button { border-top: 1px solid var(--rule); }
 .ctl button:hover { background: var(--panel-2); }
@@ -295,7 +295,7 @@ a { color: var(--accent); text-underline-offset: 2px; text-decoration-thickness:
   background: var(--panel-glass);
   border: 1px solid var(--rule-strong);
   border-radius: 3px;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ 
   display: flex; flex-direction: column; gap: 8px;
 }
 .cartouche::before {
@@ -602,7 +602,7 @@ details.wg .list li:first-child { border-top: 0; }
   display: grid; grid-template-columns: 208px 1fr; grid-template-rows: auto 1fr;
   background: var(--panel-glass);
   border: 1px solid var(--rule-strong); border-radius: 3px;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+ 
   transition: right .35s var(--ease);
   overflow: hidden;
 }
@@ -836,7 +836,7 @@ details.wg .list li:first-child { border-top: 0; }
   width: min(560px, calc(100% - var(--gut-l) - var(--gut-r) - var(--ctl) - 24px));
   padding: 10px 14px 12px; display: grid; gap: 8px;
   background: var(--panel-glass); border: 1px solid var(--rule-strong); border-radius: 3px;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+ 
   box-shadow: 0 10px 30px var(--shadow);
 }
 #app[data-dock] .cartouche { display: none; }
@@ -1012,6 +1012,117 @@ details.wg .list li:first-child { border-top: 0; }
   .legend-toggle { min-height: 32px; padding: 4px 8px; }
   .attrib a, .attr-more { display: inline-block; padding: 4px 0; }
 }
+
+/* modules/10_shell.css */
+/* modules/10_shell.css: the app frame: load sequence, tab bar, sheet motion, compact phone chrome */
+
+/* load: a still globe covers the map until it is complete, then lifts. The cover fades, never the map itself: a canvas
+   at opacity 0 is not composited, its frames pile up in the GPU queue and then block the page for seconds */
+#veil { position: absolute; z-index: 2; inset: 0; overflow: hidden; display: grid; place-items: center; background: color-mix(in srgb, var(--space) 99%, transparent); pointer-events: none; transition: opacity .7s ease, visibility 0s .7s; }
+#app[data-ready] #veil { opacity: 0; visibility: hidden; }
+#veil i { width: 674px; height: 674px; border-radius: 50%; background: radial-gradient(circle at 36% 30%, color-mix(in srgb, var(--ocean) 70%, #fff) 0, var(--ocean) 55%, color-mix(in srgb, var(--ocean) 82%, #23304a) 100%); animation: veil 2.4s ease-in-out infinite; }
+@keyframes veil { 50% { opacity: .72; } }
+#app[data-ready] #veil i { animation: none; }
+#bar { position: absolute; z-index: 70; top: 0; left: 0; right: 0; height: 2px; overflow: hidden; pointer-events: none; transition: opacity .4s .2s; }
+#bar::before { content: ""; position: absolute; inset: 0; width: 34%; background: var(--accent); animation: bar 1.25s cubic-bezier(.5,.1,.4,.9) infinite; }
+@keyframes bar { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+#app[data-ready] #bar { opacity: 0; }
+#app[data-ready] #bar::before { animation: none; }
+
+/* one row of views */
+.views { position: absolute; z-index: 29; top: calc(var(--top) + 54px); left: var(--gut-l); width: 380px; flex-wrap: nowrap !important; overflow: hidden !important; }
+.views button { flex: 1 1 0; min-width: 0; padding: 8px 4px 9px; }
+.views .nav-ic { flex: none; }
+@media (min-width: 721px) { .views button { gap: 5px; font-size: 14.5px; } .views .nav-ic { display: none; } }
+
+/* touch feedback */
+.views button, .ctl button, .icon-btn, .btn, .tl, .chip { touch-action: manipulation; }
+.views button:active, .ctl button:active, .icon-btn:active { opacity: .6; }
+.btn:active, .tl:active { transform: scale(.985); }
+
+/* content arrives softly */
+@keyframes sheet-in { from { opacity: 0; transform: translateY(6px); } }
+.sheet-body.enter > * { animation: sheet-in .28s var(--ease) both; }
+.sheet-body.enter > :nth-child(2) { animation-delay: .03s; }
+.sheet-body.enter > :nth-child(n+3) { animation-delay: .06s; }
+
+/* pictures */
+@keyframes shim { from { background-position: 130% 0; } to { background-position: -30% 0; } }
+.ph-hero:has(img:not(.in)), .ph-th:has(img:not(.in)), .gd-cover:not(.in):not(.img-ph), .gd-hero:not(.in):not(.img-ph) {
+  background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--panel) 65%, transparent) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat, var(--img-bg, var(--panel-2)); animation: shim 1.6s linear infinite; }
+.ph-hero img, .ph-th img { opacity: 0; transition: opacity .35s ease; }
+.ph-hero img.in, .ph-th img.in { opacity: 1; }
+.gd-cover:not(.in), .gd-hero:not(.in) { color: transparent; }
+.img-ph { background: var(--img-bg, var(--panel-2)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a8f7a' stroke-width='1'%3E%3Ccircle cx='8.2' cy='9.5' r='2.4'/%3E%3Ccircle cx='13.2' cy='9.5' r='2.4'/%3E%3Ccircle cx='10.7' cy='13.8' r='2.4'/%3E%3Ccircle cx='15.7' cy='13.8' r='2.4'/%3E%3Ccircle cx='13.2' cy='18.1' r='2.4'/%3E%3C/svg%3E") center / 34px no-repeat !important; animation: none !important; }
+
+/* segmented controls keep one row whatever the number of choices */
+.seg-inline { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+
+/* all tools */
+.tl-l { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tl-l li { display: grid; }
+.tl { display: grid; align-content: start; gap: 3px; text-align: left; padding: 11px 12px 12px; border: 1px solid var(--rule-strong); border-radius: 3px; background: var(--panel); transition: transform .12s, border-color .15s; }
+.tl:hover { border-color: var(--accent); }
+.tl b { font-family: var(--f-display); font-weight: 400; font-size: 19px; line-height: 1.15; }
+.tl span { font-size: 13px; line-height: 1.4; color: var(--muted); }
+.tl-g > * + * { margin-top: 10px; }
+
+.attr-i { display: none; }
+
+@media (max-width: 720px) {
+  :root { --tab: calc(56px + env(safe-area-inset-bottom, 0px)); --bot: calc(var(--tab) + 10px); }
+  #veil i { width: 374px; height: 374px; }
+
+  /* tab bar */
+  .views { z-index: 36; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: var(--tab); padding: 0 max(6px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(6px, env(safe-area-inset-left, 0px));
+    box-sizing: border-box; border-radius: 0; border-width: 1px 0 0; background: var(--panel); backdrop-filter: none; -webkit-backdrop-filter: none; -webkit-mask-image: none !important; mask-image: none !important; }
+  .views button { flex-direction: column; gap: 2px; padding: 7px 2px 5px; border-right: 0; font-size: 13px; letter-spacing: .02em; }
+  .views .nav-ic, .views .nav-ic svg { width: 22px; height: 22px; }
+  .views button[aria-pressed="true"] { color: var(--accent); }
+  .views button[aria-pressed="true"]::after { left: 50%; right: auto; width: 26px; margin-left: -13px; top: -1px; bottom: auto; height: 2px; }
+
+  #zin, #zout { display: none; }   /* pinch does this */
+  .ctl-group:has(#zin) { display: none; }
+  .ctl, .bmpop { top: calc(var(--top) + 46px + 10px); }
+
+  /* the title block becomes one slim line; the key opens above it */
+  .cartouche { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 12px; padding: 7px 6px 7px 12px; }
+  .cartouche::before { display: none; }
+  .brand h1 { font-size: 22px; white-space: nowrap; }
+  .brand .sub, .hint, .legend-title, .coords { display: none !important; }
+  .legend, .legend-head { display: contents; }
+  .legend-toggle { grid-area: 2 / 3; padding: 7px 10px; }
+  .brand { grid-area: 2 / 1; }
+  .readout { grid-area: 2 / 2; flex-wrap: nowrap; overflow: hidden; }
+  .legend-body { grid-area: 1 / 1 / 2 / 4; padding: 5px 6px 9px 0; margin-bottom: 5px; border-bottom: 1px solid var(--rule); }
+  #app[data-sheet="open"] .cartouche { visibility: hidden; }
+
+  /* the sheet slides, it never resizes */
+  .sheet { height: var(--sheet-full, 80vh); box-sizing: border-box; padding-bottom: var(--tab);
+    transform: translate3d(0, calc(var(--sheet-full, 80vh) - var(--sheet-h, 45vh)), 0);
+    transition: transform .42s cubic-bezier(.22, 1, .36, 1); border-radius: 12px 12px 0 0; contain: layout paint; }
+  .sheet[hidden] { transform: translate3d(0, calc(100% + 24px), 0); opacity: 1; transition: transform .3s cubic-bezier(.4, 0, .8, .4), visibility 0s .3s; }
+  .sheet-body { padding-bottom: calc(40px + var(--sheet-full, 0px) - var(--sheet-h, 0px)); -webkit-overflow-scrolling: touch; }
+  .sheet-handle::before { width: 36px; height: 5px; border-radius: 3px; }
+  #app[data-snap="full"] .mast { z-index: 30; }
+  .dock { bottom: var(--tab); padding-bottom: 12px; }
+  #app[data-dock][data-sheet="open"] .dock { display: none; }
+  #app:has(#legend[data-collapsed="false"]) .gd-welcome { display: none; }
+
+  .attrib { left: auto; right: var(--gut-r); max-width: calc(100% - var(--gut-l) - var(--gut-r)); padding: 0; background: none; border: 0; display: flex; align-items: center; justify-content: flex-end; gap: 6px; overflow: visible; }
+  .attrib[hidden] { display: none; }
+  .attr-i { display: grid; place-items: center; order: 2; flex: none; width: 26px; height: 26px; border-radius: 50%; font: italic 15px/1 var(--f-display); color: var(--text); background: var(--panel-glass); border: 1px solid var(--rule-strong); position: relative; }
+  .attr-i::after { content: ""; position: absolute; inset: -9px; }
+  .attr-full { display: none; padding: 3px 9px; background: var(--panel-glass); border: 1px solid var(--rule); border-radius: 13px; overflow: hidden; text-overflow: ellipsis; }
+  .attrib.open .attr-full { display: block; }
+
+  .tl-l { gap: 8px; }
+  #app .gd-welcome { top: auto; bottom: calc(var(--bot) + 58px); left: var(--gut-l); right: var(--gut-r); width: auto; }
+  #app.clean .attrib { bottom: 10px !important; }
+}
+@media (max-width: 380px) { .views button { font-size: 12.5px; padding: 7px 1px 5px; } }
+@media (prefers-reduced-motion: reduce) { #veil i, #bar::before, .ph-hero, .ph-th, .gd-cover, .gd-hero { animation: none !important; } }
+@media (min-width: 721px) { #app .gd-welcome { top: calc(var(--top) + 104px); bottom: auto; left: var(--gut-l); width: 380px; box-sizing: border-box; } }
 
 /* modules/20_journal.css */
 /* ---------- cellar journal (modules/20_journal.js) ---------- */
@@ -2066,6 +2177,25 @@ li.ag-off { display: none !important; }
 }
 .ag-char { font-style: italic; }
 
+/* modules/45_twins.css */
+/* modules/45_twins.css */
+.tw-list { list-style: none; margin: 0; padding: 0; }
+.tw-list li { border-bottom: 1px solid var(--rule); }
+.tw-list .row { align-items: center; gap: 10px; }
+.tw-dot { flex: none; width: 11px; height: 11px; border-radius: 50%; background: color-mix(in srgb, #b9b6ac calc(var(--d) * 100%), var(--accent)); }
+.tw-list .row-meta { font-family: var(--f-sc); font-size: 13.5px; color: var(--muted); white-space: nowrap; }
+.tw-sum { margin: 0; line-height: 1.5; }
+.tw-sum b { font-family: var(--f-display); font-style: italic; font-weight: 400; font-size: 1.15em; }
+#tw-out > * + * { margin-top: 12px; }
+.tw-warm { display: grid; gap: 6px; }
+.tw-warm label { font-size: 15px; }
+.tw-key { display: flex; align-items: center; gap: 10px; font-family: var(--f-sc); font-size: 13.5px; color: var(--muted); margin-top: 10px !important; }
+.tw-key i { flex: 1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #8e1f3b, #c8553a 35%, #dba45a 62%, #b9b6ac); }
+:root[data-theme="dark"] .tw-key i { background: linear-gradient(90deg, #ffe08a, #e8a13c 35%, #b05a4a 62%, #5a4a6a); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .tw-key i { background: linear-gradient(90deg, #ffe08a, #e8a13c 35%, #b05a4a 62%, #5a4a6a); } }
+.chip small { color: var(--muted); font-size: 12px; }
+#app[data-twins] .cartouche .legend, #app[data-twins] .cartouche .hint { display: none !important; }
+
 /* modules/50_guides.css */
 /* modules/50_guides.css: Paths */
 .gd-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
@@ -2135,7 +2265,7 @@ li.ag-off { display: none !important; }
 .gd-nav .btn { min-height: 44px; }
 
 /* first visit */
-.gd-welcome { position: absolute; z-index: 30; left: 16px; bottom: 96px; width: min(340px, calc(100% - 32px)); background: var(--panel-glass, var(--panel)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 12px 14px; color: var(--text); }
+.gd-welcome { position: absolute; z-index: 30; left: 16px; bottom: 96px; width: min(340px, calc(100% - 32px)); background: var(--panel-glass, var(--panel)); border: 1px solid var(--rule-strong); border-radius: 2px; padding: 12px 14px; color: var(--text); }
 .gd-welcome .eyebrow { margin: 0 0 4px; }
 .gd-w-t { margin: 0 0 10px; font-size: var(--fs-sm); line-height: 1.45; }
 .gd-welcome .btn-row { align-items: center; }
@@ -2151,14 +2281,14 @@ li.ag-off { display: none !important; }
 
 /* modules/80_clean.css */
 /* modules/80_clean.css: hide-the-interface mode (80_clean.js) */
-#app.clean .mast, #app.clean #ctl, #app.clean #cartouche, #app.clean #sheet, #app.clean #strip,
+#app.clean .mast, #app.clean .views, #app.clean .gd-welcome, #app.clean #ctl, #app.clean #cartouche, #app.clean #sheet, #app.clean #strip,
 #app.clean #pill, #app.clean #tip, #app.clean #dock, #app.clean #bmpop, #app.clean .maplibregl-popup { display: none !important; }
 #app.clean .attrib { opacity: 0.55; left: auto; right: var(--gut-r); bottom: max(6px, env(safe-area-inset-bottom, 0px)); max-width: 70vw; font-size: 10px; }
 .clean-x {
   position: absolute; z-index: 30; top: var(--top); right: var(--gut-r);
   width: 34px; height: 34px; display: grid; place-items: center; color: var(--text);
   background: var(--panel-glass); border: 1px solid var(--rule-strong); border-radius: 3px; opacity: 0.7;
-  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+ 
 }
 .clean-x:hover, .clean-x:focus-visible { opacity: 1; }
 .clean-x[hidden] { display: none; }
@@ -2166,6 +2296,8 @@ li.ag-off { display: none !important; }
 </head>
 <body>
 <div id="app" data-sheet="closed">
+  <div id="veil" aria-hidden="true"><i></i></div>
+  <div id="bar" aria-hidden="true"></div>
   <div id="map" role="region" aria-label="Wine atlas globe. Drag to turn it, scroll or pinch to zoom, tap a place to open its profile."></div>
   <div id="nomap" class="nomap" hidden>
     <p>The map engine could not load, so the globe is missing. Search, profiles and the reference views still work.</p>
@@ -2184,13 +2316,13 @@ li.ag-off { display: none !important; }
       <div class="pickbar" id="pickbar" hidden><span>Pick a place</span><button type="button" id="pick-x">Cancel</button></div>
       <ul id="results" role="listbox" aria-label="Search results" hidden></ul>
     </div>
-    <nav class="views" aria-label="Views">
-      <button type="button" data-view="grapes" aria-pressed="false">Grapes</button>
-      <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
-      <button type="button" data-view="lexicon" aria-pressed="false">Lexicon</button>
-      <button type="button" data-view="layers" aria-pressed="false">Layers</button>
-    </nav>
   </header>
+  <nav class="views" aria-label="Views">
+    <button type="button" data-view="grapes" aria-pressed="false"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8.2" cy="9.5" r="2.4"/><circle cx="13.2" cy="9.5" r="2.4"/><circle cx="10.7" cy="13.8" r="2.4"/><circle cx="15.7" cy="13.8" r="2.4"/><circle cx="13.2" cy="18.1" r="2.4"/><path d="M12 6.6c.2-2 1.3-3.4 3.6-3.9"/></svg></span><span>Grapes</span></button>
+    <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
+    <button type="button" data-view="lexicon" aria-pressed="false">Lexicon</button>
+    <button type="button" data-view="layers" aria-pressed="false">Layers</button>
+  </nav>
 
   <div class="ctl" id="ctl">
     <div class="ctl-group">
@@ -2212,14 +2344,14 @@ li.ag-off { display: none !important; }
     <div class="legend" id="legend" data-collapsed="false">
       <div class="legend-head">
         <span class="legend-title" id="legend-title">Colour of the wine</span>
-        <button type="button" class="legend-toggle" id="legend-toggle" aria-expanded="true" aria-controls="legend-body">Hide key</button>
+        <button type="button" class="legend-toggle" id="legend-toggle" aria-expanded="true" aria-controls="legend-body">Key</button>
       </div>
       <div class="legend-body" id="legend-body"></div>
     </div>
     <div class="readout">
       <span class="scale" id="scale"></span>
       <span class="coords" id="coords" aria-label="Map centre">0.00°N 0.00°E</span>
-      <span id="zl">z 1.5</span>
+      <span id="zl" hidden></span>
       <span id="loading" role="status" hidden><i class="dot"></i><span id="loading-t"></span></span>
     </div>
   </section>
@@ -2243,7 +2375,7 @@ li.ag-off { display: none !important; }
 </div>
 <script type="module">import * as maplibregl from "https://cdn.jsdelivr.net/npm/maplibre-gl@6.19.0/dist/maplibre-gl.mjs"; window.maplibregl = maplibregl;</script>
 <script src="https://cdn.jsdelivr.net/npm/pmtiles@3.2.1/dist/pmtiles.js"></script>
-<script>window.__VM_MANIFEST={"files":["data/ageing/profiles.json","data/ageing/vintages.json","data/base/admin1_lines.geojson","data/base/countries.geojson","data/base/countries_low.geojson","data/base/country_labels.geojson","data/base/lakes.geojson","data/base/places.geojson","data/base/rivers.geojson","data/content/al.json","data/content/am.json","data/content/ar.json","data/content/at.json","data/content/at_fine.json","data/content/au.json","data/content/az.json","data/content/ba.json","data/content/be.json","data/content/bg.json","data/content/bo.json","data/content/br.json","data/content/ca.json","data/content/ch.json","data/content/cl.json","data/content/cn.json","data/content/co.json","data/content/cv.json","data/content/cy.json","data/content/cz.json","data/content/de.json","data/content/de_fine.json","data/content/dk.json","data/content/dz.json","data/content/ec.json","data/content/eg.json","data/content/es.json","data/content/es_fine.json","data/content/et.json","data/content/fr.json","data/content/fr_fine.json","data/content/gb.json","data/content/ge.json","data/content/global/glossary.json","data/content/global/grapes.json","data/content/global/soils.json","data/content/global/systems.json","data/content/global/timeline.json","data/content/gr.json","data/content/hr.json","data/content/hu.json","data/content/id.json","data/content/il.json","data/content/in.json","data/content/iq.json","data/content/ir.json","data/content/it.json","data/content/it_fine.json","data/content/jo.json","data/content/jp.json","data/content/ke.json","data/content/kg.json","data/content/kh.json","data/content/kr.json","data/content/kz.json","data/content/lb.json","data/content/lu.json","data/content/ly.json","data/content/ma.json","data/content/md.json","data/content/me.json","data/content/mg.json","data/content/mk.json","data/content/mm.json","data/content/mt.json","data/content/mx.json","data/content/na.json","data/content/nl.json","data/content/no.json","data/content/nz.json","data/content/pe.json","data/content/pl.json","data/content/ps.json","data/content/pt.json","data/content/py.json","data/content/ro.json","data/content/rs.json","data/content/ru.json","data/content/se.json","data/content/si.json","data/content/sk.json","data/content/sy.json","data/content/th.json","data/content/tj.json","data/content/tm.json","data/content/tn.json","data/content/tr.json","data/content/tw.json","data/content/tz.json","data/content/ua.json","data/content/us.json","data/content/uy.json","data/content/uz.json","data/content/ve.json","data/content/vn.json","data/content/xk.json","data/content/za.json","data/content/zw.json","data/geo/_climrefs.json","data/geo/_countries.json","data/geo/_extra_points.geojson","data/geo/_index.json","data/geo/_overview.geojson","data/geo/_regions.geojson","data/geo/_sites.geojson","data/geo/_varieties.json","data/geo/ar.geojson","data/geo/at.geojson","data/geo/at_fine.geojson","data/geo/au.geojson","data/geo/be.geojson","data/geo/bg.geojson","data/geo/br.geojson","data/geo/ca.geojson","data/geo/ch.geojson","data/geo/cl.geojson","data/geo/cy.geojson","data/geo/cz.geojson","data/geo/de.geojson","data/geo/de_fine.geojson","data/geo/dk.geojson","data/geo/es.geojson","data/geo/es_fine.geojson","data/geo/fr.geojson","data/geo/fr_fine.geojson","data/geo/gb.geojson","data/geo/gr.geojson","data/geo/hr.geojson","data/geo/hu.geojson","data/geo/it.geojson","data/geo/it_fine.geojson","data/geo/jp.geojson","data/geo/lu.geojson","data/geo/md.geojson","data/geo/mt.geojson","data/geo/nl.geojson","data/geo/nz.geojson","data/geo/pt.geojson","data/geo/ro.geojson","data/geo/si.geojson","data/geo/sk.geojson","data/geo/us.geojson","data/geo/uy.geojson","data/geo/za.geojson","data/guides/_index.json","data/guides/bordeaux.json","data/guides/burgundy.json","data/guides/champagne.json","data/guides/mosel.json","data/guides/napa-sonoma.json","data/guides/new-zealand.json","data/guides/piedmont.json","data/guides/pinot-noir.json","data/guides/rioja.json","data/guides/southern-rhone.json","data/guides/start-here.json","data/guides/syrah.json","data/guides/tuscany.json","data/guides/wines-long-road.json","data/map/cover.json","data/map/journeys.json","data/meta.json","data/photos/_global.json","data/photos/al.json","data/photos/am.json","data/photos/ar.json","data/photos/at.json","data/photos/au.json","data/photos/az.json","data/photos/ba.json","data/photos/be.json","data/photos/bg.json","data/photos/bo.json","data/photos/br.json","data/photos/ca.json","data/photos/ch.json","data/photos/cl.json","data/photos/cn.json","data/photos/co.json","data/photos/cv.json","data/photos/cy.json","data/photos/cz.json","data/photos/de.json","data/photos/dk.json","data/photos/eg.json","data/photos/es.json","data/photos/fr.json","data/photos/gb.json","data/photos/ge.json","data/photos/gr.json","data/photos/hr.json","data/photos/hu.json","data/photos/id.json","data/photos/il.json","data/photos/in.json","data/photos/iq.json","data/photos/ir.json","data/photos/it.json","data/photos/jo.json","data/photos/jp.json","data/photos/lb.json","data/photos/lu.json","data/photos/ly.json","data/photos/ma.json","data/photos/md.json","data/photos/me.json","data/photos/mg.json","data/photos/mk.json","data/photos/mm.json","data/photos/mt.json","data/photos/mx.json","data/photos/nl.json","data/photos/nz.json","data/photos/pe.json","data/photos/pl.json","data/photos/pt.json","data/photos/ro.json","data/photos/rs.json","data/photos/ru.json","data/photos/se.json","data/photos/si.json","data/photos/sk.json","data/photos/sy.json","data/photos/th.json","data/photos/tj.json","data/photos/tn.json","data/photos/tr.json","data/photos/tw.json","data/photos/ua.json","data/photos/us.json","data/photos/uy.json","data/photos/uz.json","data/photos/vn.json","data/photos/xk.json","data/photos/za.json","data/regs/ar.json","data/regs/at.json","data/regs/au.json","data/regs/br.json","data/regs/ca.json","data/regs/ch.json","data/regs/cl.json","data/regs/cn.json","data/regs/cy.json","data/regs/de.json","data/regs/es.json","data/regs/fr.json","data/regs/gb.json","data/regs/ge.json","data/regs/gr.json","data/regs/hr.json","data/regs/hu.json","data/regs/it.json","data/regs/jp.json","data/regs/md.json","data/regs/nz.json","data/regs/pt.json","data/regs/si.json","data/regs/us.json","data/regs/uy.json","data/regs/za.json","data/study/decks.json","data/study/tasting.json","data/tiles/app.pmtiles","data/tiles/base.pmtiles","data/tiles/fine.pmtiles","data/tiles/props/app-ar.json","data/tiles/props/app-at.json","data/tiles/props/app-au.json","data/tiles/props/app-be.json","data/tiles/props/app-bg.json","data/tiles/props/app-br.json","data/tiles/props/app-ca.json","data/tiles/props/app-ch.json","data/tiles/props/app-cl.json","data/tiles/props/app-cy.json","data/tiles/props/app-cz.json","data/tiles/props/app-de.json","data/tiles/props/app-dk.json","data/tiles/props/app-es.json","data/tiles/props/app-fr.json","data/tiles/props/app-gb.json","data/tiles/props/app-gr.json","data/tiles/props/app-hr.json","data/tiles/props/app-hu.json","data/tiles/props/app-it.json","data/tiles/props/app-jp.json","data/tiles/props/app-lu.json","data/tiles/props/app-md.json","data/tiles/props/app-mt.json","data/tiles/props/app-nl.json","data/tiles/props/app-nz.json","data/tiles/props/app-pt.json","data/tiles/props/app-ro.json","data/tiles/props/app-si.json","data/tiles/props/app-sk.json","data/tiles/props/app-us.json","data/tiles/props/app-uy.json","data/tiles/props/app-za.json","data/tiles/props/fine-at.json","data/tiles/props/fine-de.json","data/tiles/props/fine-es.json","data/tiles/props/fine-fr.json","data/tiles/props/fine-it.json","data/topo/_attrs.json","data/topo/_sites.json","data/topo/ar.json","data/topo/at.json","data/topo/au.json","data/topo/be.json","data/topo/bg.json","data/topo/br.json","data/topo/ca.json","data/topo/ch.json","data/topo/cl.json","data/topo/cy.json","data/topo/cz.json","data/topo/de.json","data/topo/dk.json","data/topo/es.json","data/topo/fr.json","data/topo/gb.json","data/topo/gr.json","data/topo/hr.json","data/topo/hu.json","data/topo/it.json","data/topo/jp.json","data/topo/lu.json","data/topo/md.json","data/topo/mt.json","data/topo/nl.json","data/topo/nz.json","data/topo/pt.json","data/topo/ro.json","data/topo/si.json","data/topo/sk.json","data/topo/us.json","data/topo/uy.json","data/topo/za.json","data/vintage/_drift.json","data/vintage/_events.json","data/vintage/_sites.json","data/vintage/al.json","data/vintage/am.json","data/vintage/ar.json","data/vintage/at.json","data/vintage/au.json","data/vintage/ba.json","data/vintage/be.json","data/vintage/bg.json","data/vintage/bo.json","data/vintage/br.json","data/vintage/ca.json","data/vintage/ch.json","data/vintage/cl.json","data/vintage/cn.json","data/vintage/cv.json","data/vintage/cy.json","data/vintage/cz.json","data/vintage/de.json","data/vintage/dk.json","data/vintage/dz.json","data/vintage/es.json","data/vintage/fr.json","data/vintage/gb.json","data/vintage/ge.json","data/vintage/gr.json","data/vintage/hr.json","data/vintage/hu.json","data/vintage/il.json","data/vintage/in.json","data/vintage/it.json","data/vintage/jp.json","data/vintage/lb.json","data/vintage/lu.json","data/vintage/ma.json","data/vintage/md.json","data/vintage/me.json","data/vintage/mk.json","data/vintage/mt.json","data/vintage/mx.json","data/vintage/nl.json","data/vintage/nz.json","data/vintage/pe.json","data/vintage/pl.json","data/vintage/pt.json","data/vintage/ro.json","data/vintage/rs.json","data/vintage/ru.json","data/vintage/se.json","data/vintage/si.json","data/vintage/sk.json","data/vintage/th.json","data/vintage/tn.json","data/vintage/tr.json","data/vintage/ua.json","data/vintage/us.json","data/vintage/uy.json","data/vintage/xk.json","data/vintage/za.json","data/depth/credits.json","data/depth/fr-medoc/buildings.geojson","data/depth/fr-medoc/chunks.json","data/depth/fr-medoc/vineyards.geojson","data/depth/index.json","data/depth/it-barolo/vineyards.geojson","data/depth/it-chianti-classico/buildings.geojson","data/depth/it-chianti-classico/vineyards.geojson","data/depth/region-fr-southern-rhone/buildings.geojson","data/depth/region-fr-southern-rhone/vineyards.geojson","data/depth/remote.json","data/depth/us-napa-valley/buildings.geojson","data/depth/us-napa-valley/vineyards.geojson","data/depth/us-sonoma-valley/buildings.geojson","data/depth/us-sonoma-valley/vineyards.geojson"],"glyphs":{"atlas-italic":[0,256,512,7680,8192],"atlas-regular":[0,256,512,7680,8192],"atlas-sc":[0,256,512,7680,8192]}};window.__VM_BUILD={mode:'gh',tiles:'13ffed56',rel:'633c2e3c88'};</script>
+<script>window.__VM_MANIFEST={"files":["data/ageing/profiles.json","data/ageing/vintages.json","data/base/admin1_lines.geojson","data/base/countries.geojson","data/base/countries_low.geojson","data/base/country_labels.geojson","data/base/lakes.geojson","data/base/places.geojson","data/base/rivers.geojson","data/content/al.json","data/content/am.json","data/content/ar.json","data/content/at.json","data/content/at_fine.json","data/content/au.json","data/content/az.json","data/content/ba.json","data/content/be.json","data/content/bg.json","data/content/bo.json","data/content/br.json","data/content/ca.json","data/content/ch.json","data/content/cl.json","data/content/cn.json","data/content/co.json","data/content/cv.json","data/content/cy.json","data/content/cz.json","data/content/de.json","data/content/de_fine.json","data/content/dk.json","data/content/dz.json","data/content/ec.json","data/content/eg.json","data/content/es.json","data/content/es_fine.json","data/content/et.json","data/content/fr.json","data/content/fr_fine.json","data/content/gb.json","data/content/ge.json","data/content/global/glossary.json","data/content/global/grapes.json","data/content/global/soils.json","data/content/global/systems.json","data/content/global/timeline.json","data/content/gr.json","data/content/hr.json","data/content/hu.json","data/content/id.json","data/content/il.json","data/content/in.json","data/content/iq.json","data/content/ir.json","data/content/it.json","data/content/it_fine.json","data/content/jo.json","data/content/jp.json","data/content/ke.json","data/content/kg.json","data/content/kh.json","data/content/kr.json","data/content/kz.json","data/content/lb.json","data/content/lu.json","data/content/ly.json","data/content/ma.json","data/content/md.json","data/content/me.json","data/content/mg.json","data/content/mk.json","data/content/mm.json","data/content/mt.json","data/content/mx.json","data/content/na.json","data/content/nl.json","data/content/no.json","data/content/nz.json","data/content/pe.json","data/content/pl.json","data/content/ps.json","data/content/pt.json","data/content/py.json","data/content/ro.json","data/content/rs.json","data/content/ru.json","data/content/se.json","data/content/si.json","data/content/sk.json","data/content/sy.json","data/content/th.json","data/content/tj.json","data/content/tm.json","data/content/tn.json","data/content/tr.json","data/content/tw.json","data/content/tz.json","data/content/ua.json","data/content/us.json","data/content/uy.json","data/content/uz.json","data/content/ve.json","data/content/vn.json","data/content/xk.json","data/content/za.json","data/content/zw.json","data/depth/credits.json","data/depth/fr-medoc/buildings.geojson","data/depth/fr-medoc/chunks.json","data/depth/fr-medoc/vineyards.geojson","data/depth/index.json","data/depth/it-barolo/vineyards.geojson","data/depth/it-chianti-classico/buildings.geojson","data/depth/it-chianti-classico/vineyards.geojson","data/depth/region-fr-southern-rhone/buildings.geojson","data/depth/region-fr-southern-rhone/vineyards.geojson","data/depth/remote.json","data/depth/us-napa-valley/buildings.geojson","data/depth/us-napa-valley/vineyards.geojson","data/depth/us-sonoma-valley/buildings.geojson","data/depth/us-sonoma-valley/vineyards.geojson","data/geo/_climate.json","data/geo/_climrefs.json","data/geo/_countries.json","data/geo/_extra_points.geojson","data/geo/_idx_core.json","data/geo/_idx_fine.json","data/geo/_index.json","data/geo/_overview.geojson","data/geo/_regions.geojson","data/geo/_sites.geojson","data/geo/_varieties.json","data/geo/ar.geojson","data/geo/at.geojson","data/geo/at_fine.geojson","data/geo/au.geojson","data/geo/be.geojson","data/geo/bg.geojson","data/geo/br.geojson","data/geo/ca.geojson","data/geo/ch.geojson","data/geo/cl.geojson","data/geo/cy.geojson","data/geo/cz.geojson","data/geo/de.geojson","data/geo/de_fine.geojson","data/geo/dk.geojson","data/geo/es.geojson","data/geo/es_fine.geojson","data/geo/fr.geojson","data/geo/fr_fine.geojson","data/geo/gb.geojson","data/geo/gr.geojson","data/geo/hr.geojson","data/geo/hu.geojson","data/geo/it.geojson","data/geo/it_fine.geojson","data/geo/jp.geojson","data/geo/lu.geojson","data/geo/md.geojson","data/geo/mt.geojson","data/geo/nl.geojson","data/geo/nz.geojson","data/geo/pt.geojson","data/geo/ro.geojson","data/geo/si.geojson","data/geo/sk.geojson","data/geo/us.geojson","data/geo/uy.geojson","data/geo/za.geojson","data/guides/_index.json","data/guides/bordeaux.json","data/guides/burgundy.json","data/guides/champagne.json","data/guides/mosel.json","data/guides/napa-sonoma.json","data/guides/new-zealand.json","data/guides/piedmont.json","data/guides/pinot-noir.json","data/guides/rioja.json","data/guides/southern-rhone.json","data/guides/start-here.json","data/guides/syrah.json","data/guides/tuscany.json","data/guides/wines-long-road.json","data/map/cover.json","data/map/journeys.json","data/meta.json","data/photos/_global.json","data/photos/al.json","data/photos/am.json","data/photos/ar.json","data/photos/at.json","data/photos/au.json","data/photos/az.json","data/photos/ba.json","data/photos/be.json","data/photos/bg.json","data/photos/bo.json","data/photos/br.json","data/photos/ca.json","data/photos/ch.json","data/photos/cl.json","data/photos/cn.json","data/photos/co.json","data/photos/cv.json","data/photos/cy.json","data/photos/cz.json","data/photos/de.json","data/photos/dk.json","data/photos/eg.json","data/photos/es.json","data/photos/fr.json","data/photos/gb.json","data/photos/ge.json","data/photos/gr.json","data/photos/hr.json","data/photos/hu.json","data/photos/id.json","data/photos/il.json","data/photos/in.json","data/photos/iq.json","data/photos/ir.json","data/photos/it.json","data/photos/jo.json","data/photos/jp.json","data/photos/lb.json","data/photos/lu.json","data/photos/ly.json","data/photos/ma.json","data/photos/md.json","data/photos/me.json","data/photos/mg.json","data/photos/mk.json","data/photos/mm.json","data/photos/mt.json","data/photos/mx.json","data/photos/nl.json","data/photos/nz.json","data/photos/pe.json","data/photos/pl.json","data/photos/pt.json","data/photos/ro.json","data/photos/rs.json","data/photos/ru.json","data/photos/se.json","data/photos/si.json","data/photos/sk.json","data/photos/sy.json","data/photos/th.json","data/photos/tj.json","data/photos/tn.json","data/photos/tr.json","data/photos/tw.json","data/photos/ua.json","data/photos/us.json","data/photos/uy.json","data/photos/uz.json","data/photos/vn.json","data/photos/xk.json","data/photos/za.json","data/regs/ar.json","data/regs/at.json","data/regs/au.json","data/regs/br.json","data/regs/ca.json","data/regs/ch.json","data/regs/cl.json","data/regs/cn.json","data/regs/cy.json","data/regs/de.json","data/regs/es.json","data/regs/fr.json","data/regs/gb.json","data/regs/ge.json","data/regs/gr.json","data/regs/hr.json","data/regs/hu.json","data/regs/it.json","data/regs/jp.json","data/regs/md.json","data/regs/nz.json","data/regs/pt.json","data/regs/si.json","data/regs/us.json","data/regs/uy.json","data/regs/za.json","data/study/decks.json","data/study/tasting.json","data/tiles/app.pmtiles","data/tiles/base.pmtiles","data/tiles/fine.pmtiles","data/tiles/props/app-ar.json","data/tiles/props/app-at.json","data/tiles/props/app-au.json","data/tiles/props/app-be.json","data/tiles/props/app-bg.json","data/tiles/props/app-br.json","data/tiles/props/app-ca.json","data/tiles/props/app-ch.json","data/tiles/props/app-cl.json","data/tiles/props/app-cy.json","data/tiles/props/app-cz.json","data/tiles/props/app-de.json","data/tiles/props/app-dk.json","data/tiles/props/app-es.json","data/tiles/props/app-fr.json","data/tiles/props/app-gb.json","data/tiles/props/app-gr.json","data/tiles/props/app-hr.json","data/tiles/props/app-hu.json","data/tiles/props/app-it.json","data/tiles/props/app-jp.json","data/tiles/props/app-lu.json","data/tiles/props/app-md.json","data/tiles/props/app-mt.json","data/tiles/props/app-nl.json","data/tiles/props/app-nz.json","data/tiles/props/app-pt.json","data/tiles/props/app-ro.json","data/tiles/props/app-si.json","data/tiles/props/app-sk.json","data/tiles/props/app-us.json","data/tiles/props/app-uy.json","data/tiles/props/app-za.json","data/tiles/props/fine-at.json","data/tiles/props/fine-de.json","data/tiles/props/fine-es.json","data/tiles/props/fine-fr.json","data/tiles/props/fine-it.json","data/topo/_attrs.json","data/topo/_sites.json","data/topo/ar.json","data/topo/at.json","data/topo/au.json","data/topo/be.json","data/topo/bg.json","data/topo/br.json","data/topo/ca.json","data/topo/ch.json","data/topo/cl.json","data/topo/cy.json","data/topo/cz.json","data/topo/de.json","data/topo/dk.json","data/topo/es.json","data/topo/fr.json","data/topo/gb.json","data/topo/gr.json","data/topo/hr.json","data/topo/hu.json","data/topo/it.json","data/topo/jp.json","data/topo/lu.json","data/topo/md.json","data/topo/mt.json","data/topo/nl.json","data/topo/nz.json","data/topo/pt.json","data/topo/ro.json","data/topo/si.json","data/topo/sk.json","data/topo/us.json","data/topo/uy.json","data/topo/za.json","data/vintage/_drift.json","data/vintage/_events.json","data/vintage/_sites.json","data/vintage/al.json","data/vintage/am.json","data/vintage/ar.json","data/vintage/at.json","data/vintage/au.json","data/vintage/ba.json","data/vintage/be.json","data/vintage/bg.json","data/vintage/bo.json","data/vintage/br.json","data/vintage/ca.json","data/vintage/ch.json","data/vintage/cl.json","data/vintage/cn.json","data/vintage/cv.json","data/vintage/cy.json","data/vintage/cz.json","data/vintage/de.json","data/vintage/dk.json","data/vintage/dz.json","data/vintage/es.json","data/vintage/fr.json","data/vintage/gb.json","data/vintage/ge.json","data/vintage/gr.json","data/vintage/hr.json","data/vintage/hu.json","data/vintage/il.json","data/vintage/in.json","data/vintage/it.json","data/vintage/jp.json","data/vintage/lb.json","data/vintage/lu.json","data/vintage/ma.json","data/vintage/md.json","data/vintage/me.json","data/vintage/mk.json","data/vintage/mt.json","data/vintage/mx.json","data/vintage/nl.json","data/vintage/nz.json","data/vintage/pe.json","data/vintage/pl.json","data/vintage/pt.json","data/vintage/ro.json","data/vintage/rs.json","data/vintage/ru.json","data/vintage/se.json","data/vintage/si.json","data/vintage/sk.json","data/vintage/th.json","data/vintage/tn.json","data/vintage/tr.json","data/vintage/ua.json","data/vintage/us.json","data/vintage/uy.json","data/vintage/xk.json","data/vintage/za.json"],"glyphs":{"atlas-italic":[0,256,512,7680,8192],"atlas-regular":[0,256,512,7680,8192],"atlas-sc":[0,256,512,7680,8192]}};window.__VM_BUILD={mode:'gh',tiles:'13ffed56',rel:'c6e69cbf3c'};</script>
 <script>
 /* @sentry/browser 11.9.0 (MIT licence, (c) Functional Software, Inc. dba Sentry), errors-only build:
    esbuild of init, capture and the default error/breadcrumb integrations; no tracing, no session replay. */
@@ -2814,7 +2946,7 @@ function setSystems(j) {
 }
 
 /* ---------- search ---------- */
-const SEARCH = { items: [], by: new Map() };
+const SEARCH = { items: [], by: new Map(), dirty: false };
 function searchAdd(type, list) {
   SEARCH.items = SEARCH.items.filter(x => x.t !== type);
   for (const x of list) {
@@ -2842,6 +2974,7 @@ const TYPE_BOOST = { country: 14, grape: 10, region: 9, app: 4, site: 2, term: 3
 function search(q, limit = 24) {
   const f = fold(q);
   if (!f) return [];
+  if (SEARCH.dirty) buildSearch();
   const toks = f.split(' ');
   const out = [];
   for (const it of SEARCH.items) {
@@ -2895,7 +3028,12 @@ function placeCtx(a) {
   const par = a.parent && (D.byId.get(a.parent) || D.feat.get(a.parent));
   return par ? par.name : '';
 }
-function rebuildSearch() {
+/* building the search list folds and splits some 14,000 names; six data files each used to trigger it while the
+   globe was turning. Now a change only marks the list stale, and the next search (or an idle moment after the
+   search box is focused) builds it once. */
+function rebuildSearch() { SEARCH.dirty = true; }
+function buildSearch() {
+  SEARCH.dirty = false;
   searchAdd('country', Object.entries(D.countries).map(([iso, m]) => ({ id: iso, name: m.name || countryName(iso), meta: m.tier ? TIER[m.tier] || 'Country' : 'Country' })));
   const same = new Map();
   for (const a of D.index) { const k = a.country + '|' + fold(a.name); same.set(k, (same.get(k) || 0) + 1); }
@@ -3185,7 +3323,7 @@ function addIcons() {
 /* Glyphs ship as one JSON of base64 PBFs (the host does not serve .pbf). A custom protocol hands MapLibre
    each range; a range we do not have gets an empty glyph set, which is a valid PBF (zero bytes), so no error. */
 let _glyphs = null;
-function glyphJSON() {
+function _oldGlyphs() {
   if (!_glyphs) _glyphs = fetch(BASE + 'fonts/glyphs.json').then(r => (r.ok ? r.json() : {})).catch(() => ({}));
   return _glyphs;
 }
@@ -3198,8 +3336,10 @@ function registerGlyphProtocol() {
     if (!m) return { data: new ArrayBuffer(0) };
     const stack = decodeURIComponent(m[1]).split(',')[0].trim(), range = m[2], key = stack + '/' + range;
     if (_glyphBuf.has(key)) return { data: _glyphBuf.get(key).slice(0) };
-    const all = await glyphJSON();
-    const b64 = all?.[stack]?.[range];
+    const start = +range.split('-')[0];
+    if (!GLYPHS[stack] || !GLYPHS[stack].has(start)) return { data: new ArrayBuffer(0) };
+    let b64 = await fetch(`${BASE}fonts/g/${stack}-${start}.txt`).then(r => (r.ok ? r.text() : null)).catch(() => null);
+    if (!b64) b64 = (await _oldGlyphs())?.[stack]?.[range];
     if (!b64) return { data: new ArrayBuffer(0) };
     const bin = atob(b64), u8 = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
@@ -3282,9 +3422,19 @@ async function onMapLoad() {
   if (z0 >= 2.4 || location.hash.length > 1) wave2(); else {
     const onZ = () => { if (map.getZoom() >= 2.4) { map.off('zoom', onZ); wave2(); } };
     map.on('zoom', onZ);
-    setTimeout(() => requestIdle(wave2, 500), 6000);
+    setTimeout(() => requestIdle(() => APP.loadIndexCore(), 500), 6000);
   }
   checkViewport();
+  revealGlobe();
+}
+/* the globe fades in once, complete, instead of arriving piece by piece */
+function revealGlobe() {
+  const app = $('#app');
+  if (app.dataset.ready) return;
+  let done = false;
+  const go = () => { if (done) return; done = true; app.dataset.ready = '1'; };
+  map.once('idle', go);
+  setTimeout(go, 1400);
 }
 let _wave2 = false;
 function wave2() { if (_wave2 || !map) return; _wave2 = true; addBasemapExtras(); loadSecondary(); }
@@ -3892,7 +4042,7 @@ function camPad() {
   if (MQ.phone.matches) {
     p.left = p.right = 24;
     if (sheetOpen) p.bottom = (parseFloat(getComputedStyle($('#app')).getPropertyValue('--sheet-h')) || 0) + 20;
-    else p.bottom = ($('#cartouche').offsetHeight || 0) + 24;
+    else p.bottom = ($('#cartouche').offsetHeight || 0) + tabH() + 24;
   } else {
     p.left = Math.max(40, mast.right - app.left > app.width * 0.5 ? 40 : 40);
     if (sheetOpen) p.right = ($('#sheet').offsetWidth || 440) + 40;
@@ -3997,8 +4147,11 @@ function move(cam, opts = {}) {
 let _spin = 0, _spinLast = 0;
 function startSpin() {
   if (MQ.rm.matches || S.interacted || store.get('view', null)) return;
+  let t0 = 0;
   const step = t => {
     if (S.interacted) return;
+    t0 = t0 || t;
+    if (t - t0 > 60000) return;   /* a minute of turning is a welcome; after that it only drains the battery */
     if (_spinLast && !map.isMoving()) {
       const dt = Math.min(64, t - _spinLast);
       const c = map.getCenter();
@@ -4117,6 +4270,7 @@ function bindMapEvents() {
   });
   map.getCanvas().addEventListener('mouseleave', () => { setHover(null); $('#tip').hidden = true; });
   map.on('click', e => {
+    if (APP.tapFirst && !VMX.tap && APP.tapFirst(e)) return;
     if (!VMX.tap) {
       const lt = layerTapHit(e.point, !MQ.hover.matches, false);
       if (lt) { $('#tip').hidden = true; try { lt.reg.fn({ feature: lt.feature, features: lt.features, lngLat: e.lngLat, point: e.point }); } catch (er) { console.warn('[VM layer tap]', er); } return; }
@@ -4153,9 +4307,23 @@ const APP = {
     clearTimeout(this._tt); this._tt = setTimeout(() => { t.hidden = true; }, 2800);
   },
   _idx: null,
+  /* the appellation index comes in two columnar parts: 2,600 appellations first, then 10,000 single vineyards */
+  _core: null,
+  loadIndexCore() {
+    if (this._core) return this._core;
+    if (!has('data/geo/_idx_core.json')) return (this._core = Promise.resolve(null));
+    this._core = getJSON('data/geo/_idx_core.json').then(j => {
+      const list = rowsOf(j);
+      if (list && !D.indexLoaded) { setIndex(list); D.indexLoaded = false; D.indexCore = true; rebuildSearch(); this.emit('index-core'); }
+      return list;
+    });
+    return this._core;
+  },
   loadIndex() {
     if (this._idx) return this._idx;
-    this._idx = (has('data/geo/_index.json') ? getJSON('data/geo/_index.json') : Promise.resolve(null)).then(list => {
+    const split = has('data/geo/_idx_core.json') && has('data/geo/_idx_fine.json');
+    const whole = () => has('data/geo/_index.json') ? getJSON('data/geo/_index.json') : Promise.resolve(null);
+    this._idx = (split ? Promise.all([this.loadIndexCore(), getJSON('data/geo/_idx_fine.json')]).then(([a, b]) => { const f = rowsOf(b); return a && f ? a.concat(f) : whole(); }) : whole()).then(list => {
       if (list) setIndex(list);
       else rebuildIndexFromFeatures();
       if (list && map && map.getSource('ov') && !(D.overview && D.overview.features.length)) {
@@ -4190,8 +4358,14 @@ const APP = {
     return this._more;
   }
 };
+function rowsOf(j) {
+  if (!j || !j.c) return null;
+  const ks = Object.keys(j.c), out = new Array(j.n);
+  for (let i = 0; i < j.n; i++) { const o = {}; for (const k of ks) { const v = j.c[k][i]; if (v !== null || k === 'parent') o[k] = v; } out[i] = o; }
+  return out;
+}
 function rebuildIndexFromFeatures() {
-  if (D.indexLoaded) return;
+  if (D.indexLoaded || D.indexCore) return;
   D.index = [...D.feat.values()].map(p => ({ id: p.id, name: p.name, alt: p.alt, country: p.country, cat: p.cat, subcat: p.subcat, area: p.area, parent: p.parent, lp: p.lp, bbox: p.bbox, bq: p.bq, style: p.style, prof: p.prof }));
   const keep = D.index; setIndex(keep); D.indexLoaded = false;
   rebuildSearch();
@@ -4242,19 +4416,23 @@ const H = {
 /* ---------- sheet ---------- */
 const SHEET = { snap: 'closed', drag: null };
 const isPhone = () => MQ.phone.matches;
+const tabH = () => { const n = $('.views'); return isPhone() && n ? n.offsetHeight : 0; };
 function snapHeights() {
   const app = $('#app');
   const Hh = app.clientHeight;
   const mast = $('.mast');
-  const top = mast.offsetTop + mast.offsetHeight + 8;
-  return { peek: Math.round(Math.min(Hh * 0.4, 208)), half: Math.round(Hh * 0.54), full: Math.max(240, Hh - top) };
+  const top = mast.offsetTop + mast.offsetHeight + 8, tab = tabH();
+  /* heights are measured from the bottom of the screen, tab bar included */
+  return { peek: Math.round(Math.min(Hh * 0.4, 184 + tab)), half: Math.round(Hh * 0.56), full: Math.max(240, Hh - top) };
 }
 function setSnap(name, px) {
   const app = $('#app');
   SHEET.snap = name;
   app.dataset.snap = name;
   if (!isPhone()) { app.style.removeProperty('--sheet-h'); return; }
-  const h = px ?? snapHeights()[name];
+  /* the sheet is laid out once, at full height, and slides on a transform, so opening and dragging never reflow it */
+  const hs = snapHeights(), h = px ?? hs[name];
+  app.style.setProperty('--sheet-full', hs.full + 'px');
   app.style.setProperty('--sheet-h', h + 'px');
   const b = $('#snap');
   b.hidden = false;
@@ -4298,13 +4476,17 @@ function closeSheet(keepHash) {
   if (!keepHash && location.hash) {
     try { history.replaceState(null, '', location.href.replace(/#.*$/, '')); } catch (e) { location.hash = ''; }
   }
-  $('#q').focus({ preventScroll: true });
+  /* hand focus back to the map. Focusing the search box here opened the keyboard on phones each time a panel closed. */
+  const a = document.activeElement;
+  if (a && a !== document.body && a.blur) a.blur();
+  if (!isPhone()) $('#map .maplibregl-canvas')?.focus({ preventScroll: true });
 }
 function renderSheet(html, crumb) {
   const body = $('#sheet-body');
   _secRun++;
   body.innerHTML = html;
   body.scrollTop = 0;
+  if (!(APP._opts && APP._opts.refresh)) { body.classList.remove('enter'); void body.offsetWidth; body.classList.add('enter'); }
   $('#sheet-crumb').textContent = crumb || '';
   $('#back').hidden = APP.hist.length === 0;
   if (APP._restore && APP._restore.key === APP.cur) { const r = APP._restore; APP._restore = null; restoreScroll(r); }
@@ -4379,29 +4561,35 @@ function bindSheetDrag() {
   const sh = $('#sheet'), app = $('#app');
   const start = (y, src) => {
     if (!isPhone()) return false;
-    SHEET.drag = { y0: y, h0: sh.getBoundingClientRect().height, t0: performance.now(), y, src };
+    const hs = snapHeights();
+    const vis = app.getBoundingClientRect().bottom - sh.getBoundingClientRect().top;   /* mid-flight is fine: it is caught where it is */
+    SHEET.drag = { y0: y, h0: vis, h: vis, hs, t0: performance.now(), y, vy: 0, src };
     sh.classList.add('dragging');
     return true;
   };
   const moveTo = y => {
     const d = SHEET.drag; if (!d) return;
-    d.vy = (y - d.y) / Math.max(1, performance.now() - (d.t || d.t0)); d.y = y; d.t = performance.now();
-    const hs = snapHeights();
-    const h = clamp(d.h0 - (y - d.y0), 60, hs.full);
-    app.style.setProperty('--sheet-h', h + 'px');
+    const now = performance.now(), dt = now - (d.t || d.t0);
+    if (dt > 0) { d.vy = d.vy * 0.35 + ((y - d.y) / dt) * 0.65; d.t = now; }
+    d.y = y;
+    let h = d.h0 - (y - d.y0);
+    if (h > d.hs.full) h = d.hs.full + (h - d.hs.full) * 0.18;   /* rubber band past the top */
+    d.h = Math.max(40, h);
+    if (!d.raf) d.raf = requestAnimationFrame(() => { d.raf = 0; if (SHEET.drag === d) sh.style.transform = `translate3d(0,${(d.hs.full - d.h).toFixed(1)}px,0)`; });
   };
   const end = () => {
     const d = SHEET.drag; if (!d) return;
     SHEET.drag = null;
+    if (d.raf) cancelAnimationFrame(d.raf);
     sh.classList.remove('dragging');
-    const h = sh.getBoundingClientRect().height, hs = snapHeights();
-    const v = d.vy || 0;
+    requestAnimationFrame(() => { sh.style.transform = ''; });   /* from the finger's position to the snap, on the transition */
+    const hs = d.hs;
+    const v = performance.now() - (d.t || 0) > 90 ? 0 : d.vy || 0;   /* a pause before letting go is not a flick */
+    const h = d.h, names = ['peek', 'half', 'full'];
     if (Math.abs(d.y - d.y0) < 6 && d.src === 'handle') { setSnap(SHEET.snap === 'peek' ? 'half' : SHEET.snap === 'half' ? 'full' : 'half'); return; }
-    if (h < hs.peek * 0.7 || (v > 0.9 && SHEET.snap === 'peek')) { closeSheet(); return; }
-    let target;
-    if (v > 0.6) target = h > hs.half ? 'half' : 'peek';
-    else if (v < -0.6) target = h < hs.half ? 'half' : 'full';
-    else target = ['peek', 'half', 'full'].reduce((a, b) => Math.abs(hs[b] - h) < Math.abs(hs[a] - h) ? b : a);
+    if (h < hs.peek * 0.72 || (v > 0.5 && h <= hs.peek)) { closeSheet(); return; }
+    /* a flick goes to the next stop in its direction; a slow drag settles on the nearest one */
+    const target = v > 0.5 ? names.filter(k => hs[k] < h).pop() || 'peek' : v < -0.5 ? names.find(k => hs[k] > h) || 'full' : ['peek', 'half', 'full'].reduce((a, b) => Math.abs(hs[b] - h) < Math.abs(hs[a] - h) ? b : a);
     setSnap(target);
   };
   for (const el of [$('#handle'), $('#sheet-bar')]) {
@@ -4415,16 +4603,22 @@ function bindSheetDrag() {
   }
   // pull the content down from its top to collapse
   const body = $('#sheet-body');
-  let ty = null, armed = false;
-  body.addEventListener('touchstart', e => { ty = e.touches[0].clientY; armed = body.scrollTop <= 0; }, { passive: true });
+  // and from a half-open sheet, push it up to open it fully; the content scrolls once the sheet is full
+  let ty = null, tx = 0, armed = false, dir = '';
+  body.addEventListener('touchstart', e => {
+    ty = e.touches[0].clientY; tx = e.touches[0].clientX; dir = '';
+    armed = e.touches.length === 1 && body.scrollTop <= 0 && !e.target.closest('input,select,textarea,canvas,[data-nodrag]');
+  }, { passive: true });
   body.addEventListener('touchmove', e => {
     if (!isPhone() || ty == null) return;
-    const y = e.touches[0].clientY;
-    if (!SHEET.drag && armed && y - ty > 8 && body.scrollTop <= 0) start(ty, 'body');
-    if (!SHEET.drag && SHEET.snap !== 'full' && ty - y > 10 && body.scrollTop <= 0 && body.scrollHeight > body.clientHeight + 4) { /* let it scroll */ }
-    if (SHEET.drag) { e.preventDefault(); moveTo(y); }
+    const y = e.touches[0].clientY, dy = y - ty, dx = e.touches[0].clientX - tx;
+    if (!dir && (dx || dy)) dir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (!SHEET.drag && armed && dir === 'y' && body.scrollTop <= 0 && e.cancelable && (dy > 0 || SHEET.snap !== 'full')) start(ty, 'body');
+    if (SHEET.drag) { if (e.cancelable) e.preventDefault(); moveTo(y); }
   }, { passive: false });
-  body.addEventListener('touchend', () => { ty = null; if (SHEET.drag) end(); });
+  const lift = () => { ty = null; if (SHEET.drag) end(); };
+  body.addEventListener('touchend', lift);
+  body.addEventListener('touchcancel', lift);
   $('#snap').addEventListener('click', () => setSnap(SHEET.snap === 'full' ? 'half' : 'full'));
   $('#close').addEventListener('click', () => closeSheet());
   $('#back').addEventListener('click', () => {
@@ -4501,6 +4695,7 @@ async function route() {
 function setView(v) {
   APP.view = v;
   for (const b of $$('.views button')) b.setAttribute('aria-pressed', String(b.dataset.view === v || (v === 'about' && false)));
+  if (typeof syncMore === 'function') syncMore();
   if (v !== 'timeline') { $('#strip').hidden = true; $('#app').dataset.strip = 'off'; }
   if (v !== 'grapes' && S.grapeSet && (!VMX.hlOwner || VMX.hlOwner === 'grape')) clearGrape();
   const body = $('#sheet-body'); if (body && !VMX.views.has(v)) delete body.dataset.view;
@@ -5445,7 +5640,14 @@ function pickResult(i) {
 function bindSearch() {
   const q = $('#q');
   let t = 0;
-  q.addEventListener('focus', () => { wave2(); APP.loadIndex(); APP.loadGlobals(); APP.loadReference(); if (q.value) renderResults(); });
+  q.addEventListener('focus', () => {
+    wave2();
+    APP.loadIndexCore().then(() => requestIdle(() => { if (SEARCH.dirty) buildSearch(); }, 50));
+    Promise.all([APP.loadIndex(), APP.loadGlobals(), APP.loadReference()]).then(() => requestIdle(() => { if (SEARCH.dirty) buildSearch(); }, 50));
+    if (q.value) renderResults();
+  });
+  const again = () => { if (q.value && document.activeElement === q) renderResults(); };
+  APP.on('index-core', again); APP.on('index', again); APP.on('globals', again);
   q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(renderResults, 50); });
   q.addEventListener('keydown', e => {
     const ul = $('#results');
@@ -5483,7 +5685,7 @@ function bindChrome() {
   $('#compass').addEventListener('click', () => map?.easeTo({ bearing: 0, ...(S.keepCam ? {} : { pitch: 0 }), duration: MQ.rm.matches ? 0 : 400 }));
   $('#home').addEventListener('click', () => { if (!map) return; stopSpin(); move({ center: [map.getCenter().lng, 30], zoom: isPhone() ? 1.2 : 2.05 }); });
   const lt = $('#legend-toggle');
-  const setLeg = c => { $('#legend').dataset.collapsed = String(c); lt.textContent = c ? 'Show key' : 'Hide key'; lt.setAttribute('aria-expanded', String(!c)); store.set('legend', c); };
+  const setLeg = c => { $('#legend').dataset.collapsed = String(c); lt.textContent = c ? 'Key' : 'Hide key'; lt.setAttribute('aria-expanded', String(!c)); store.set('legend', c); };
   setLeg(store.get('legend', isPhone()));
   lt.addEventListener('click', () => setLeg($('#legend').dataset.collapsed !== 'true'));
   APP.on('mode', renderLegend);
@@ -5514,6 +5716,7 @@ function boot() {
   try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
   readTokens();
   const hint = bindChrome();
+  setTimeout(() => { $('#app').dataset.ready = '1'; }, 9000);   /* never leave the veil up on a stalled connection */
   renderLegend();
   try {
     initMap();
@@ -5522,6 +5725,7 @@ function boot() {
   } catch (e) {
     console.warn('[boot] map unavailable:', e.message);
     $('#nomap').hidden = false;
+    $('#app').dataset.ready = '1';
     $('#ctl').hidden = true;
     APP.loadIndex(); APP.loadGlobals();
     getJSON('data/geo/_countries.json').then(j => { if (j) { for (const [k, v] of Object.entries(j)) D.countries[k] = v; D.countriesLoaded = true; rebuildSearch(); } });
@@ -5536,7 +5740,8 @@ function boot() {
   }
   // second wave of reference data once the globe is up
   // grapes and the glossary are fetched when first needed (search, a profile, the grape view), or when idle
-  setTimeout(() => (window.requestIdleCallback || (f => f()))(() => APP.loadGlobals(), { timeout: 4000 }), 9000);
+  // (after the first touch: someone who only glances at the globe should not download the reference shelf)
+  addEventListener('pointerdown', () => setTimeout(() => requestIdle(() => APP.loadGlobals(), 500), 1500), { once: true, passive: true });
 }
 /* boot() is called from boot.js, after vm.js and the modules have registered */
 
@@ -5776,10 +5981,28 @@ function renderNav() {
   }
   layoutNav();
 }
-/* the nav row scrolls sideways when it overflows; a soft fade marks the hidden side */
+/* five entries fit a phone's tab bar and one desktop row; everything else lives behind More (modules/10_shell.js) */
+const NAV_MAIN = ['paths', 'academy', 'grapes', 'journal'];
+const NAV_MORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>';
+function syncMore() {
+  const b = $('#nav-more');
+  if (b) b.setAttribute('aria-pressed', String(!!APP.view && !['about', 'guide'].includes(APP.view) && !NAV_MAIN.includes(APP.view)));
+  const p = $('.views button[data-view="paths"]');
+  if (p && APP.view === 'guide') p.setAttribute('aria-pressed', 'true');
+}
 function layoutNav() {
   const nav = $('.views');
   if (!nav) return;
+  for (const b of $$('button[data-view]', nav)) b.hidden = !NAV_MAIN.includes(b.dataset.view);
+  let more = $('#nav-more');
+  if (!more) {
+    more = document.createElement('button');
+    more.type = 'button'; more.id = 'nav-more';
+    more.innerHTML = `<span class="nav-ic" aria-hidden="true">${NAV_MORE}</span><span>More</span>`;
+    more.addEventListener('click', () => { if (APP.view === 'tools' && !$('#sheet').hidden) { closeSheet(); return; } APP._opts = {}; APP.nav('tools'); });
+  }
+  nav.appendChild(more);
+  syncMore();
   const upd = () => { nav.dataset.ovl = nav.scrollLeft > 2 ? '1' : '0'; nav.dataset.ovr = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2 ? '1' : '0'; };
   if (!nav._vmb) { nav._vmb = 1; nav.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); }
   requestAnimationFrame(upd);
@@ -6587,22 +6810,33 @@ function updateAttrib() {
     const dem = BM.terrain || BM.contours || BM.sun || (BM.base === 'standard' && BM.shade && z >= 5);
     if (dem && !keys.includes('maptiler')) keys.push(MT() ? 'maptiler' : 'aws');
     el.hidden = !keys.length;
-    el.innerHTML = keys.map(k => `<a href="${esc(CREDIT[k].u)}" target="_blank" rel="noopener noreferrer" title="${esc(CREDIT[k].l)}">${esc(CREDIT[k].t)}</a>`).join('<span aria-hidden="true"> \u00b7 </span>') +
-      (keys.length ? ` <button type="button" class="attr-more" data-nav="about" aria-label="All sources and licences">\u24d8</button>` : '');
+    const sig = keys.join();
+    if (sig !== el._sig) { el._sig = sig; attribPeek(el); }
+    el.innerHTML = `<button type="button" class="attr-i" aria-label="Map credits">i</button><span class="attr-full">` + keys.map(k => `<a href="${esc(CREDIT[k].u)}" target="_blank" rel="noopener noreferrer" title="${esc(CREDIT[k].l)}">${esc(CREDIT[k].t)}</a>`).join('<span aria-hidden="true"> \u00b7 </span>') +
+      (keys.length ? ` <button type="button" class="attr-more" data-nav="about" aria-label="All sources and licences">All sources</button>` : '') + '</span>';
     placeFloaters();
   }, 120);
 }
 
 /* ---------- floating pieces: keep the attribution clear of the cartouche, sheet and dock ---------- */
+/* phones: the credits show for a few seconds when the imagery changes, then fold into an "i" that opens them */
+function attribPeek(el) {
+  clearTimeout(el._t);
+  el.classList.add('open');
+  el._t = setTimeout(() => el.classList.remove('open'), 6000);
+}
 function placeFloaters() {
   const app = $('#app'), at = $('#attrib');
   if (!app || !at) return;
   const ctl = $('#ctl');
   app.style.setProperty('--ctl-h', (ctl ? ctl.offsetHeight : 0) + 'px');
   if (!isPhone()) { at.style.bottom = ''; return; }
+  if ($('#sheet').classList.contains('dragging')) return;
   const H0 = app.clientHeight;
-  let top = H0;
-  for (const sel of ['#cartouche', '#dock', '#sheet']) {
+  let top = H0 - tabH();
+  /* the sheet is read from its target height: its box is still in motion */
+  if (!$('#sheet').hidden) top = Math.min(top, H0 - (parseFloat(app.style.getPropertyValue('--sheet-h')) || 0));
+  for (const sel of ['#cartouche', '#dock']) {
     const el = $(sel);
     if (!el || el.hidden || getComputedStyle(el).display === 'none') continue;
     const r = el.getBoundingClientRect();
@@ -6628,7 +6862,7 @@ function bmControlsHTML(px) {
       <label class="tog" for="${px}-shade"><span>Relief shading<small>on the standard map</small></span><input type="checkbox" id="${px}-shade" data-bm="shade" ${BM.shade ? 'checked' : ''}></label>
       <label class="tog" for="${px}-cont"><span>Contour lines<small>in metres, from zoom 10</small></span><input type="checkbox" id="${px}-cont" data-bm="contours" ${BM.contours ? 'checked' : ''}></label>
     </div>
-    <div class="bm-go"><button type="button" class="btn small ghost" data-bmgo="sunlight">${ICON.sun}Sunlight</button><button type="button" class="btn small ghost" data-bmgo="journeys">${ICON.river}River journeys</button></div>`;
+    <div class="bm-go"><button type="button" class="btn small ghost" data-bmgo="sunlight">${ICON.sun}Sunlight</button><button type="button" class="btn small ghost" data-bmgo="journeys">${ICON.river}River journeys</button><button type="button" class="btn small ghost" data-bmgo="layers">${ICON.layers.replace(/20/g, '16')}What the map shows</button></div>`;
 }
 function bindBmControls(root) {
   root.querySelectorAll('input[type=radio][value]').forEach(r => r.addEventListener('change', () => { if (r.checked) setBase(r.value); }));
@@ -6686,10 +6920,11 @@ function buildMapChrome() {
   $('#rot').addEventListener('click', () => map.easeTo({ bearing: map.getBearing() - 45, duration: MQ.rm.matches ? 0 : 600 }));
   at.addEventListener('click', e => {
     if (e.target.closest('[data-nav]')) { APP._opts = {}; APP.nav('about'); return; }
-    if (isPhone() && !e.target.closest('a')) at.classList.toggle('open');
+    if (isPhone() && !e.target.closest('a')) { clearTimeout(at._t); at.classList.toggle('open'); }
   });
   new ResizeObserver(() => placeFloaters()).observe(ctl);
   addEventListener('resize', () => placeFloaters());
+  new MutationObserver(() => placeFloaters()).observe($('#app'), { attributes: true, attributeFilter: ['data-snap', 'data-sheet'] });
   for (const sel of ['#sheet', '#cartouche', '#dock']) new MutationObserver(() => placeFloaters()).observe($(sel), { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
 }
 
@@ -7466,6 +7701,81 @@ window.VM_CONFIG = Object.assign({
   siteUrl: 'https://vitismundi.app/',
   maptilerKey: ''
 }, window.VM_CONFIG_OVERRIDE || {});
+
+</script>
+<script data-module="10_shell">
+/* modules/10_shell.js */
+/* modules/10_shell.js: the app frame. The "All tools" page behind More, pictures that retry, fade in and fail
+   gracefully. The tab bar itself is built by layoutNav() in vm.js. */
+(() => {
+  'use strict';
+  if (!window.VM || !VM.panel) return;
+  const esc = VM.util.esc;
+
+  /* ---------- all tools ---------- */
+  const GROUPS = [
+    ['Explore', [
+      ['twins', 'Climate twins', 'Pick a place and see where else on earth has its weather'],
+      ['filter', 'Filter', 'Narrow the map by grape, climate and terrain'],
+      ['compare', 'Compare', 'Up to three places, side by side'],
+      ['sunlight', 'Sunlight', 'Where the sun falls on a slope, by date and hour'],
+      ['journeys', 'River journeys', 'Fly the Rh\u00f4ne, the Douro, the Mosel and more']
+    ]],
+    ['Learn', [
+      ['paths', 'Paths', 'Guided tours, a stop at a time'],
+      ['academy', 'Academy', 'The sommelier course'],
+      ['study', 'Study', 'Map quizzes, flashcards, tasting trainer'],
+      ['timeline', 'Timeline', 'Nine thousand years of wine']
+    ]],
+    ['Your bottles', [
+      ['journal', 'Cellar', 'Bottles, notes and lists'],
+      ['ageing', 'Ageing', 'When to open a bottle']
+    ]],
+    ['Reference', [
+      ['grapes', 'Grapes', 'Varieties, and where each one grows'],
+      ['lexicon', 'Lexicon', 'The words on labels, explained'],
+      ['layers', 'Layers', 'Choose what the map shows'],
+      ['about', 'About', 'Sources, licences and method']
+    ]]
+  ];
+  VM.panel.register('tools', {
+    title: 'All tools', crumb: 'Menu', snap: 'full',
+    render(el) {
+      const extra = new Map(VMX.navItems.map(i => [i.id, i]));
+      const known = new Set(GROUPS.flatMap(g => g[1].map(x => x[0])));
+      const have = id => VMX.views.has(id) || extra.has(id) || ['timeline', 'grapes', 'lexicon', 'layers', 'about'].includes(id);
+      const rest = VMX.navItems.filter(i => !known.has(i.id)).map(i => [i.id, i.label, i.title || '']);
+      const groups = GROUPS.concat(rest.length ? [['More', rest]] : []);
+      el.innerHTML = `<div class="head"><p class="eyebrow">Vitis Mundi</p><h2 class="title">All tools</h2></div>` +
+        groups.map(([t, items]) => {
+          const li = items.filter(x => have(x[0])).map(([id, l, d]) => `<li><button type="button" class="tl" data-tool="${esc(id)}"><b>${esc(l)}</b><span>${esc(d)}</span></button></li>`).join('');
+          return li ? `<section class="tl-g"><h3 class="sec">${esc(t)}</h3><ul class="tl-l">${li}</ul></section>` : '';
+        }).join('');
+      el.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', e => {
+        const it = extra.get(b.dataset.tool);
+        if (it && it.onClick) { it.onClick(e); return; }
+        APP._opts = {}; APP.nav(b.dataset.tool);
+      }));
+    }
+  });
+
+  /* ---------- pictures ---------- */
+  const BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+  const ours = t => t && t.tagName === 'IMG' && t.closest('#sheet-body');
+  document.addEventListener('load', e => { if (ours(e.target) && e.target.src !== BLANK) e.target.classList.add('in'); }, true);
+  /* the first failure is usually Wikimedia asking for a pause: try once more before giving up */
+  document.addEventListener('error', e => {
+    const t = e.target;
+    if (!ours(t) || !/^https?:/.test(t.src)) return;
+    if (t.dataset.tried !== t.src) {
+      e.stopImmediatePropagation();
+      const src = t.src; t.dataset.tried = src; t.src = BLANK;
+      setTimeout(() => { if (t.src === BLANK) t.src = src; }, 1500 + Math.random() * 1500);
+      return;
+    }
+    if (t.matches('.gd-cover, .gd-hero')) { e.stopImmediatePropagation(); const d = document.createElement('div'); d.className = t.className + ' img-ph'; t.replaceWith(d); }
+  }, true);
+})();
 
 </script>
 <script data-module="20_journal">
@@ -14611,6 +14921,246 @@ window.VM_CONFIG = Object.assign({
 })();
 
 </script>
+<script data-module="45_twins">
+/* modules/45_twins.js */
+/* modules/45_twins.js: Climate twins. Pick an appellation and every other one on the globe is coloured by how close
+   its climate is, with a slider that warms the starting place. Data: data/geo/_climate.json (build_light.py), the
+   atlas's own climate normals averaged over each appellation.
+
+   Closeness is a standardised distance over five measures. The two that swing with the vintage, growing-season
+   temperature and rain, are divided by the chosen place's own year-to-year spread (detrended), after the sigma
+   dissimilarity idea of Mahony et al. 2017: a gap of 1 is the gap between two ordinary years there. The other three
+   (day-night range, how far the hottest month rises above the season, rain outside the season) have no yearly record
+   here and use fixed units. It compares weather only: soils, slope and people are not in it. */
+(() => {
+  'use strict';
+  if (!window.VM || !VM.panel) return;
+  const { esc } = VM.util;
+  const FILE = 'data/geo/_climate.json';
+  if (!has(FILE)) return;
+  let T = null, _load = null, cur = null, warm = 0, token = 0;
+  const ST = { on: false };
+
+  const load = () => _load || (_load = getJSON(FILE).then(j => {
+    const rows = rowsOf(j) || [];
+    for (const r of rows) {
+      r.sw = r.mjt - r.gst; r.lg = Math.log(r.gsp + 40); r.lw = Math.log(Math.max(0, r.prec - r.gsp) + 80);
+    }
+    T = { rows, by: new Map(rows.map(r => [r.id, r])) };
+    return T;
+  }));
+  /* a cru or commune without its own row borrows the smallest appellation around it that has one */
+  function rowFor(id) {
+    for (let i = 0; id && i < 8; i++) {
+      if (T.by.has(id)) return T.by.get(id);
+      const a = D.byId.get(id) || D.feat.get(id);
+      id = a && a.parent;
+    }
+    return null;
+  }
+  function dist(q, r, dT) {
+    const a = (r.gst - q.gst - dT) / Math.max(0.45, q.st || 0.66), b = (r.lg - q.lg) / Math.max(0.15, q.sr || 0.22),
+      c = (r.dtr - q.dtr) / 1.8, d = (r.sw - q.sw) / 0.9, e = (r.lw - q.lw) / 0.4;
+    return Math.sqrt((a * a * 1.6 + b * b + c * c + d * d + e * e * 0.7) / 5.3);
+  }
+  function rank(q, dT) {
+    const out = [];
+    for (const r of T.rows) if (r.id !== q.id) out.push({ r, d: dist(q, r, dT) });
+    return out.sort((a, b) => a.d - b.d);
+  }
+  /* one per country, preferring a place with a written profile when two are as good as each other */
+  function abroad(q, list, n) {
+    const best = new Map();
+    for (const x of list) {
+      if (x.r.country === q.country) continue;
+      const s = x.d + (x.r.prof ? 0 : 0.15) + (x.r.er > 900 ? 0.15 : 0), b = best.get(x.r.country);
+      if (!b || s < b.s) best.set(x.r.country, { ...x, s });
+    }
+    return [...best.values()].sort((a, b) => a.d - b.d).slice(0, n);
+  }
+  const LAND = { us: 'n', ca: 'n', mx: 'n', ar: 's', cl: 's', uy: 's', br: 's', bo: 's', pe: 's', au: 'o', nz: 'o', za: 'a', ma: 'a', tn: 'a', dz: 'a', eg: 'a', et: 'a', jp: 'e', cn: 'e', kr: 'e', in: 'e' };
+  const land = r => LAND[r.country] || 'w';
+  const overseas = (q, list, n) => abroad(q, list.filter(x => land(x.r) !== land(q)), n);
+  const nearby = (q, list, n) => abroad(q, list.filter(x => land(x.r) === land(q)), n);
+  const MOUNT = r => r.er != null && r.er > 900;   /* the average mixes valley floor and high ground */
+  const WORD = d => d < 0.6 ? 'Near identical' : d < 1 ? 'Very close' : d < 1.6 ? 'Similar' : d < 2.4 ? 'Loosely alike' : 'Distant';
+  function gap(q, r, dT) {
+    const t = r.gst - q.gst - dT, p = r.gsp - q.gsp, n = r.dtr - q.dtr, out = [];
+    out.push(Math.abs(t) < 0.25 ? 'same warmth' : `${Math.abs(t).toFixed(1)}\u00b0 ${t > 0 ? 'warmer' : 'cooler'}`);
+    out.push(Math.abs(p) < Math.max(25, q.gsp * 0.08) ? 'same summer rain' : `${Math.round(Math.abs(p) / 10) * 10} mm ${p > 0 ? 'wetter' : 'drier'}`);
+    if (Math.abs(n) >= 1.5) out.push(n > 0 ? 'colder nights' : 'milder nights');
+    return out.join(', ');
+  }
+
+  /* ---------- on the globe ---------- */
+  function arc(a, b) {
+    const R = Math.PI / 180, v = p => [Math.cos(p[1] * R) * Math.cos(p[0] * R), Math.cos(p[1] * R) * Math.sin(p[0] * R), Math.sin(p[1] * R)];
+    const A = v(a), B = v(b), w = Math.acos(Math.min(1, Math.max(-1, A[0] * B[0] + A[1] * B[1] + A[2] * B[2])));
+    if (w < 0.01) return null;
+    const n = Math.max(8, Math.ceil(w / 0.04)), out = [];
+    let prev = null;
+    for (let i = 0; i <= n; i++) {
+      const s = Math.sin((1 - i / n) * w) / Math.sin(w), t = Math.sin(i / n * w) / Math.sin(w);
+      const x = s * A[0] + t * B[0], y = s * A[1] + t * B[1], z = s * A[2] + t * B[2];
+      let lon = Math.atan2(y, x) / R;
+      if (prev !== null) { while (lon - prev > 180) lon -= 360; while (lon - prev < -180) lon += 360; }
+      prev = lon;
+      out.push([lon, Math.atan2(z, Math.hypot(x, y)) / R]);
+    }
+    return out;
+  }
+  const FC = f => ({ type: 'FeatureCollection', features: f });
+  const RAMP = () => TOK.dark ? ['#ffe08a', '#e8a13c', '#b05a4a', '#5a4a6a'] : ['#8e1f3b', '#c8553a', '#dba45a', '#b9b6ac'];
+  function paint(q, list, top) {
+    if (!map || !APP.mapReady) return;
+    const pts = FC(list.filter(x => x.d < 6).map(x => ({ type: 'Feature', properties: { id: x.r.id, d: +x.d.toFixed(2), n: x.r.name }, geometry: { type: 'Point', coordinates: x.r.lp } })).reverse());
+    const lines = FC(top.map(x => ({ x, c: arc(q.lp, x.r.lp) })).filter(o => o.c).map(o => ({ type: 'Feature', properties: { d: o.x.d }, geometry: { type: 'LineString', coordinates: o.c } })));
+    const lab = FC([{ type: 'Feature', properties: { lab: safeLabel(q.name, 'atlas-italic'), me: 1 }, geometry: { type: 'Point', coordinates: q.lp } }]
+      .concat(top.map(x => ({ type: 'Feature', properties: { lab: safeLabel(x.r.name, 'atlas-italic'), me: 0 }, geometry: { type: 'Point', coordinates: x.r.lp } }))));
+    if (!map.getSource('tw')) {
+      map.addSource('tw', { type: 'geojson', data: pts });
+      map.addSource('tw-l', { type: 'geojson', data: lines });
+      map.addSource('tw-n', { type: 'geojson', data: lab });
+      map.addLayer({ id: 'tw-pt', type: 'circle', source: 'tw', paint: {} });
+      map.addLayer({ id: 'tw-arc', type: 'line', source: 'tw-l', layout: { 'line-cap': 'round' }, paint: {} });
+      map.addLayer({ id: 'tw-me', type: 'circle', source: 'tw-n', paint: {} });
+      map.addLayer({ id: 'tw-lab', type: 'symbol', source: 'tw-n', layout: { 'text-field': ['get', 'lab'], 'text-font': F_IT, 'text-size': ['case', ['==', ['get', 'me'], 1], 17, 14], 'text-offset': [0, 0.9], 'text-anchor': 'top', 'text-max-width': 9, 'symbol-sort-key': ['-', 1, ['get', 'me']] }, paint: {} });
+    } else {
+      map.getSource('tw').setData(pts); map.getSource('tw-l').setData(lines); map.getSource('tw-n').setData(lab);
+    }
+    const c = RAMP(), col = ['interpolate', ['linear'], ['get', 'd'], 0.4, c[0], 1.1, c[1], 2, c[2], 3.2, c[3]];
+    const P = (l, o) => { for (const [k, v] of Object.entries(o)) map.setPaintProperty(l, k, v); };
+    const near = ['interpolate', ['linear'], ['get', 'd'], 0.5, 1, 2.6, 0.38];
+    P('tw-pt', { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, ['*', 4.6, near], 5, ['*', 9, near], 8, ['*', 12, near]], 'circle-opacity': ['interpolate', ['linear'], ['get', 'd'], 0.8, 0.95, 3, 0.4], 'circle-stroke-width': ['case', ['<', ['get', 'd'], 1], 0.8, 0], 'circle-stroke-color': TOK.panel });
+    P('tw-arc', { 'line-color': c[0], 'line-width': 1.6, 'line-opacity': 0.75 });
+    P('tw-me', { 'circle-radius': ['case', ['==', ['get', 'me'], 1], 7, 4.5], 'circle-color': ['case', ['==', ['get', 'me'], 1], TOK.highlight, c[0]], 'circle-stroke-width': 2, 'circle-stroke-color': TOK.panel });
+    P('tw-lab', { 'text-color': TOK.text, 'text-halo-color': TOK.halo, 'text-halo-width': 1.8 });
+    for (const l of ['tw-pt', 'tw-arc', 'tw-me', 'tw-lab']) map.setLayoutProperty(l, 'visibility', 'visible');
+    ST.on = true;
+    $('#app').dataset.twins = '1';
+    hush();
+  }
+  /* the wine-colour dots step aside, including any that arrive while the twins are showing */
+  const QUIET = ['ov-glow', 'ov-core', 'extra-glow', 'extra-pt', 'extra-fpt'];
+  function hush() { if (ST.on) for (const l of QUIET) if (map.getLayer(l) && map.getLayoutProperty(l, 'visibility') !== 'none') map.setLayoutProperty(l, 'visibility', 'none'); }
+  VM.on('map:ready', () => map.on('idle', hush));
+  /* while the twins show, a tap on a dot opens that place instead of the country under it */
+  APP.tapFirst = e => {
+    if (!ST.on || !map.getLayer('tw-pt')) return false;
+    const r = isPhone() ? 14 : 7, f = map.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['tw-me', 'tw-pt'] });
+    if (!f.length) return false;
+    const near = f.filter(x => x.properties.id).map(x => { const p = map.project(x.geometry.coordinates); return [Math.hypot(p.x - e.point.x, p.y - e.point.y), x.properties.id]; }).sort((a, b) => a[0] - b[0])[0];
+    if (!near) return false;
+    APP._opts = {}; APP.nav(near[1]);
+    return true;
+  };
+  function clear() {
+    if (!ST.on || !map) return;
+    ST.on = false; cur = null; warm = 0;
+    for (const l of ['tw-pt', 'tw-arc', 'tw-me', 'tw-lab']) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', 'none');
+    delete $('#app').dataset.twins;
+    for (const l of QUIET) if (map.getLayer(l)) map.setLayoutProperty(l, 'visibility', S.layers.apps ? 'visible' : 'none');
+  }
+
+  /* ---------- the page ---------- */
+  function grapesOf(q, list) {
+    const V = D.varieties || {}, near = new Map();
+    for (const x of list) { if (x.d > 1.7 || near.size > 160) break; near.set(x.r.id, Math.exp(-x.d * x.d)); }
+    const own = new Set(), out = [];
+    let tot = 0;
+    for (const w of near.values()) tot += w;
+    if (!tot) return { own, out };
+    for (const [g, ids] of Object.entries(V)) {
+      if (ids.includes(q.id)) own.add(g);
+      let w = 0, n = 0; const lands = new Set();
+      for (const id of ids) { const k = near.get(id); if (k) { w += k; n++; lands.add(id.slice(0, 2)); } }
+      if (n < 3) continue;
+      out.push({ g, n, lands: lands.size, s: w / tot * Math.log(1 + T.rows.length / ids.length) * Math.sqrt(lands.size) });
+    }
+    return { own, out: out.sort((a, b) => b.s - a.s) };
+  }
+  const flag = iso => countryName(iso);
+  function listHTML(q, items) {
+    return `<ol class="tw-list">${items.map(x => `<li><a class="row" href="#${esc(x.r.id)}"><span class="tw-dot" style="--d:${Math.min(1, x.d / 2.6).toFixed(2)}"></span><span class="row-name">${esc(x.r.name)}<small>${esc(flag(x.r.country))} \u00b7 ${esc(gap(q, x.r, warm))}</small></span><span class="row-meta">${WORD(x.d)}</span></a></li>`).join('')}</ol>`;
+  }
+  function results(q, el) {
+    const list = rank(q, warm), top = overseas(q, list, 6), near = nearby(q, list, 5), best = [...top, ...near].sort((a, b) => a.d - b.d);
+    const g = grapesOf(q, list), name = id => (D.grapes.find(x => x.id === id) || {}).name;
+    const fresh = g.out.filter(x => !g.own.has(x.g) && name(x.g)).slice(0, 6);
+    const close = list.filter(x => x.d < 1).length;
+    const home = list.filter(x => x.r.country === q.country).slice(0, 4);
+    const at = x => `<b>${esc(x.r.name)}</b>, ${esc(flag(x.r.country))}`;
+    const lead = !best.length || best[0].d >= 1.6 ? `Nothing abroad is a true match${warm ? ` at ${warm.toFixed(1)}\u00b0 warmer` : ''}. These are the nearest, and they are not very near.`
+      : `${warm ? `${warm.toFixed(1)}\u00b0 warmer, ${esc(q.name)} would match` : `${esc(q.name)} matches`} ${at(best[0])}${top.length && top[0] !== best[0] ? `. Across the ocean, the nearest is ${at(top[0])}${top[0].d >= 1.6 ? ', and only loosely' : ''}` : ''}. ${close ? `${close} of ${T.rows.length.toLocaleString('en')} appellations sit within one ordinary vintage's swing of it.` : ''}`;
+    el.innerHTML = `<p class="tw-sum" role="status">${lead}</p>
+      ${top.length ? H.sec('Across the ocean') + listHTML(q, top) : ''}
+      ${near.length ? H.sec('Closer to home') + listHTML(q, near) : ''}
+      ${fresh.length ? `${H.sec(`Grapes its twins grow${g.own.size ? ', and it does not' : ''}`)}<ul class="chips">${fresh.map(x => `<li><a class="chip" href="#grape-${esc(x.g)}">${esc(name(x.g))} <small>${x.n} places</small></a></li>`).join('')}</ul><p class="note">Ranked by how much these climates favour the grape over everywhere else. Weather would allow them; the wine law here may not.</p>` : ''}
+      ${home.length ? H.sec('In the same country') + listHTML(q, home) : ''}`;
+    paint(q, list, [...top.slice(0, 4), ...near.slice(0, 2)]);
+  }
+  const FAMOUS = ['fr-chablis', 'it-barolo', 'us-napa-valley', 'de-mosel', 'nz-marlborough', 'es-rioja', 'fr-champagne', 'ar-mendoza', 'fr-chateauneuf-du-pape', 'pt-douro', 'us-willamette-valley', 'fr-sancerre'];
+  async function render(el, { arg }) {
+    const me = ++token;
+    el.innerHTML = `<div class="head"><p class="eyebrow">Climate twins</p><h2 class="title">Reading the weather</h2></div>`;
+    await load();
+    if (me !== token) return;
+    if (!arg) {
+      clear();
+      el.innerHTML = `<div class="head"><p class="eyebrow">Explore</p><h2 class="title">Climate twins</h2><p class="tagline">Somewhere on another continent has the same summers as your favourite wine.</p></div>
+        <p class="note">Start from a place below, or open any appellation and choose Climate twins.</p>
+        <ul class="chips">${FAMOUS.filter(id => T.by.has(id)).map(id => `<li><a class="chip" href="#twins-${id}">${esc(T.by.get(id).name)}</a></li>`).join('')}</ul>`;
+      return;
+    }
+    const need = [APP.loadGlobals()];
+    if (!T.by.has(arg)) need.push(APP.loadIndex());
+    await Promise.race([Promise.all(need), VM.util.sleep(5000)]);
+    if (map && !D.countriesLoaded) await Promise.race([COUNTRIES_READY, VM.util.sleep(9000)]);   /* names, and the layers the twins replace */
+    if (me !== token) return;
+    const q = rowFor(arg);
+    if (!q) { el.innerHTML = `<div class="head"><p class="eyebrow">Climate twins</p><h2 class="title">No climate record here</h2></div><p class="note">This place has no boundary to average the weather over. Try the appellation around it.</p>`; clear(); return; }
+    warm = 0; cur = q;
+    el.innerHTML = `<div class="head"><p class="eyebrow">Climate twins</p><h2 class="title">Where else is like ${esc(q.name)}?</h2></div>
+      ${H.ledger([{ k: 'Growing season', v: q.gst.toFixed(1) + ' \u00b0C' }, { k: 'Rain in season', v: q.gsp + ' mm' }, { k: 'Day to night', v: q.dtr.toFixed(1) + '\u00b0' }])}
+      <div class="tw-warm"><label for="tw-w">If it warmed by <b class="mono" id="tw-v">0.0\u00b0</b></label><input type="range" class="vm-range" id="tw-w" min="0" max="4" step="0.5" value="0"></div>
+      <div class="tw-key" aria-hidden="true"><span>Same climate</span><i></i><span>Different</span></div>
+      <div id="tw-out"></div>
+      <div class="btn-row"><a class="btn small ghost" href="#${esc(q.id)}">Open ${esc(q.name)}</a></div>
+      ${MOUNT(q) ? `<p class="note"><b>Read this one loosely.</b> ${esc(q.name)} spans ${q.er.toLocaleString('en')} m of height, so its average blends valley floors with cooler, wetter high ground where few vines grow.</p>` : ''}
+      <p class="note">Closeness weighs growing-season warmth, rain in and out of season, day-to-night range and how sharply summer peaks. One unit is the usual gap between two vintages at the starting place. Averages cover the whole appellation, so slopes and cold corners are smoothed over, and soil is not part of it. The warming slider moves temperature only and leaves rain as it is.</p>`;
+    const out = el.querySelector('#tw-out');
+    results(q, out);
+    let raf = 0;
+    el.querySelector('#tw-w').addEventListener('input', e => {
+      warm = +e.target.value; el.querySelector('#tw-v').textContent = (warm ? '+' : '') + warm.toFixed(1) + '\u00b0';
+      if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (cur === q) results(q, out); });
+    });
+    if (map) { stopSpin(); setSel(null); selectCountry(null); move({ center: [q.lp[0], Math.max(-25, Math.min(38, q.lp[1] * 0.7))], zoom: isPhone() ? 0.75 : 1.9 }, { maxDuration: 1800 }); }
+  }
+  VM.panel.register('twins', { title: 'Climate twins', crumb: 'Explore', snap: 'half', prefix: true, render });
+  VM.on('view', v => { if (v.id !== 'twins') clear(); });
+  VM.on('panel:close', clear);
+  VM.on('profile:open', clear);
+  VM.on('theme', () => { if (ST.on && cur) { const l = rank(cur, warm); paint(cur, l, [...overseas(cur, l, 4), ...nearby(cur, l, 2)]); } });
+
+  /* ---------- on profiles ---------- */
+  VM.panel.addSection(['appellation'], async (el, e) => {
+    await load();
+    if (!D.byId.has(e.id) && !T.by.has(e.id)) await APP.loadIndex();
+    const q = rowFor(e.id);
+    if (!q) return false;
+    const w0 = warm; warm = 0;
+    const all = rank(q, 0), top = [...nearby(q, all, 1), ...overseas(q, all, 2)].sort((a, b) => a.d - b.d);
+    const html = listHTML(q, top);
+    warm = w0;
+    el.innerHTML = H.sec('Climate twins') + `<p class="note">${q.id !== e.id ? `Using the climate of ${esc(q.name)}. ` : ''}The nearest match abroad, and the nearest across the ocean.${MOUNT(q) ? ' This zone is mountainous, so take its averages loosely.' : ''}</p>` + html +
+      `<div class="btn-row"><a class="btn small" href="#twins-${esc(q.id)}">See them on the globe</a></div>`;
+  }, { id: 'twins', slot: 'mid', order: 34 });
+
+  VM.twins = { load, rank: async (id, dT = 0) => { await load(); const q = rowFor(id); return q ? rank(q, dT) : []; }, abroad: async (id, n = 6, dT = 0) => { await load(); const q = rowFor(id); return q ? abroad(q, rank(q, dT), n) : []; } };
+})();
+
+</script>
 <script data-module="50_guides">
 /* modules/50_guides.js */
 /* modules/50_guides.js: Paths. Guided tours that play out on the map.
@@ -15020,12 +15570,6 @@ window.VM_CONFIG = Object.assign({
     }
   });
   VM.nav.add({ id: 'paths', label: 'Paths', icon: ICON, order: -10, title: 'Guided tours of regions, grapes and history' });
-  /* the views bar scroll-snaps; inserting Paths at the start leaves it snapped to Grapes, so put it back at the start
-     until the reader scrolls it themselves */
-  const navHome = () => { const n = document.querySelector('.views'); if (n && !n._gdUser) n.scrollLeft = 0; };
-  const navWatch = () => { const n = document.querySelector('.views'); if (n && !n._gdW) { n._gdW = 1; ['pointerdown', 'wheel', 'touchstart'].forEach(ev => n.addEventListener(ev, () => { n._gdUser = 1; }, { passive: true })); } };
-  document.addEventListener('DOMContentLoaded', () => { navWatch(); navHome(); requestAnimationFrame(navHome); });
-  VM.on('map:ready', () => { navHome(); setTimeout(navHome, 600); });
   VM.on('view', v => { if (v.id !== 'guide') { unbindReader(); if (v.id !== 'paths') restoreMap(); } });
   VM.on('panel:close', () => { unbindReader(); restoreMap(); });
   VM.on('profile:open', () => unbindReader());

@@ -462,22 +462,33 @@ function updateAttrib() {
     const dem = BM.terrain || BM.contours || BM.sun || (BM.base === 'standard' && BM.shade && z >= 5);
     if (dem && !keys.includes('maptiler')) keys.push(MT() ? 'maptiler' : 'aws');
     el.hidden = !keys.length;
-    el.innerHTML = keys.map(k => `<a href="${esc(CREDIT[k].u)}" target="_blank" rel="noopener noreferrer" title="${esc(CREDIT[k].l)}">${esc(CREDIT[k].t)}</a>`).join('<span aria-hidden="true"> · </span>') +
-      (keys.length ? ` <button type="button" class="attr-more" data-nav="about" aria-label="All sources and licences">ⓘ</button>` : '');
+    const sig = keys.join();
+    if (sig !== el._sig) { el._sig = sig; attribPeek(el); }
+    el.innerHTML = `<button type="button" class="attr-i" aria-label="Map credits">i</button><span class="attr-full">` + keys.map(k => `<a href="${esc(CREDIT[k].u)}" target="_blank" rel="noopener noreferrer" title="${esc(CREDIT[k].l)}">${esc(CREDIT[k].t)}</a>`).join('<span aria-hidden="true"> · </span>') +
+      (keys.length ? ` <button type="button" class="attr-more" data-nav="about" aria-label="All sources and licences">All sources</button>` : '') + '</span>';
     placeFloaters();
   }, 120);
 }
 
 /* ---------- floating pieces: keep the attribution clear of the cartouche, sheet and dock ---------- */
+/* phones: the credits show for a few seconds when the imagery changes, then fold into an "i" that opens them */
+function attribPeek(el) {
+  clearTimeout(el._t);
+  el.classList.add('open');
+  el._t = setTimeout(() => el.classList.remove('open'), 6000);
+}
 function placeFloaters() {
   const app = $('#app'), at = $('#attrib');
   if (!app || !at) return;
   const ctl = $('#ctl');
   app.style.setProperty('--ctl-h', (ctl ? ctl.offsetHeight : 0) + 'px');
   if (!isPhone()) { at.style.bottom = ''; return; }
+  if ($('#sheet').classList.contains('dragging')) return;
   const H0 = app.clientHeight;
-  let top = H0;
-  for (const sel of ['#cartouche', '#dock', '#sheet']) {
+  let top = H0 - tabH();
+  /* the sheet is read from its target height: its box is still in motion */
+  if (!$('#sheet').hidden) top = Math.min(top, H0 - (parseFloat(app.style.getPropertyValue('--sheet-h')) || 0));
+  for (const sel of ['#cartouche', '#dock']) {
     const el = $(sel);
     if (!el || el.hidden || getComputedStyle(el).display === 'none') continue;
     const r = el.getBoundingClientRect();
@@ -503,7 +514,7 @@ function bmControlsHTML(px) {
       <label class="tog" for="${px}-shade"><span>Relief shading<small>on the standard map</small></span><input type="checkbox" id="${px}-shade" data-bm="shade" ${BM.shade ? 'checked' : ''}></label>
       <label class="tog" for="${px}-cont"><span>Contour lines<small>in metres, from zoom 10</small></span><input type="checkbox" id="${px}-cont" data-bm="contours" ${BM.contours ? 'checked' : ''}></label>
     </div>
-    <div class="bm-go"><button type="button" class="btn small ghost" data-bmgo="sunlight">${ICON.sun}Sunlight</button><button type="button" class="btn small ghost" data-bmgo="journeys">${ICON.river}River journeys</button></div>`;
+    <div class="bm-go"><button type="button" class="btn small ghost" data-bmgo="sunlight">${ICON.sun}Sunlight</button><button type="button" class="btn small ghost" data-bmgo="journeys">${ICON.river}River journeys</button><button type="button" class="btn small ghost" data-bmgo="layers">${ICON.layers.replace(/20/g, '16')}What the map shows</button></div>`;
 }
 function bindBmControls(root) {
   root.querySelectorAll('input[type=radio][value]').forEach(r => r.addEventListener('change', () => { if (r.checked) setBase(r.value); }));
@@ -561,10 +572,11 @@ function buildMapChrome() {
   $('#rot').addEventListener('click', () => map.easeTo({ bearing: map.getBearing() - 45, duration: MQ.rm.matches ? 0 : 600 }));
   at.addEventListener('click', e => {
     if (e.target.closest('[data-nav]')) { APP._opts = {}; APP.nav('about'); return; }
-    if (isPhone() && !e.target.closest('a')) at.classList.toggle('open');
+    if (isPhone() && !e.target.closest('a')) { clearTimeout(at._t); at.classList.toggle('open'); }
   });
   new ResizeObserver(() => placeFloaters()).observe(ctl);
   addEventListener('resize', () => placeFloaters());
+  new MutationObserver(() => placeFloaters()).observe($('#app'), { attributes: true, attributeFilter: ['data-snap', 'data-sheet'] });
   for (const sel of ['#sheet', '#cartouche', '#dock']) new MutationObserver(() => placeFloaters()).observe($(sel), { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
 }
 

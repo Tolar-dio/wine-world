@@ -1,4 +1,6 @@
 <div id="app" data-sheet="closed">
+  <div id="veil" aria-hidden="true"><i></i></div>
+  <div id="bar" aria-hidden="true"></div>
   <div id="map" role="region" aria-label="Wine atlas globe. Drag to turn it, scroll or pinch to zoom, tap a place to open its profile."></div>
   <div id="nomap" class="nomap" hidden>
     <p>The map engine could not load, so the globe is missing. Search, profiles and the reference views still work.</p>
@@ -17,13 +19,13 @@
       <div class="pickbar" id="pickbar" hidden><span>Pick a place</span><button type="button" id="pick-x">Cancel</button></div>
       <ul id="results" role="listbox" aria-label="Search results" hidden></ul>
     </div>
-    <nav class="views" aria-label="Views">
-      <button type="button" data-view="grapes" aria-pressed="false">Grapes</button>
-      <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
-      <button type="button" data-view="lexicon" aria-pressed="false">Lexicon</button>
-      <button type="button" data-view="layers" aria-pressed="false">Layers</button>
-    </nav>
   </header>
+  <nav class="views" aria-label="Views">
+    <button type="button" data-view="grapes" aria-pressed="false"><span class="nav-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8.2" cy="9.5" r="2.4"/><circle cx="13.2" cy="9.5" r="2.4"/><circle cx="10.7" cy="13.8" r="2.4"/><circle cx="15.7" cy="13.8" r="2.4"/><circle cx="13.2" cy="18.1" r="2.4"/><path d="M12 6.6c.2-2 1.3-3.4 3.6-3.9"/></svg></span><span>Grapes</span></button>
+    <button type="button" data-view="timeline" aria-pressed="false">Timeline</button>
+    <button type="button" data-view="lexicon" aria-pressed="false">Lexicon</button>
+    <button type="button" data-view="layers" aria-pressed="false">Layers</button>
+  </nav>
 
   <div class="ctl" id="ctl">
     <div class="ctl-group">
@@ -45,14 +47,14 @@
     <div class="legend" id="legend" data-collapsed="false">
       <div class="legend-head">
         <span class="legend-title" id="legend-title">Colour of the wine</span>
-        <button type="button" class="legend-toggle" id="legend-toggle" aria-expanded="true" aria-controls="legend-body">Hide key</button>
+        <button type="button" class="legend-toggle" id="legend-toggle" aria-expanded="true" aria-controls="legend-body">Key</button>
       </div>
       <div class="legend-body" id="legend-body"></div>
     </div>
     <div class="readout">
       <span class="scale" id="scale"></span>
       <span class="coords" id="coords" aria-label="Map centre">0.00°N 0.00°E</span>
-      <span id="zl">z 1.5</span>
+      <span id="zl" hidden></span>
       <span id="loading" role="status" hidden><i class="dot"></i><span id="loading-t"></span></span>
     </div>
   </section>

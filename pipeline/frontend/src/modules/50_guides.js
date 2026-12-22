@@ -405,12 +405,6 @@
     }
   });
   VM.nav.add({ id: 'paths', label: 'Paths', icon: ICON, order: -10, title: 'Guided tours of regions, grapes and history' });
-  /* the views bar scroll-snaps; inserting Paths at the start leaves it snapped to Grapes, so put it back at the start
-     until the reader scrolls it themselves */
-  const navHome = () => { const n = document.querySelector('.views'); if (n && !n._gdUser) n.scrollLeft = 0; };
-  const navWatch = () => { const n = document.querySelector('.views'); if (n && !n._gdW) { n._gdW = 1; ['pointerdown', 'wheel', 'touchstart'].forEach(ev => n.addEventListener(ev, () => { n._gdUser = 1; }, { passive: true })); } };
-  document.addEventListener('DOMContentLoaded', () => { navWatch(); navHome(); requestAnimationFrame(navHome); });
-  VM.on('map:ready', () => { navHome(); setTimeout(navHome, 600); });
   VM.on('view', v => { if (v.id !== 'guide') { unbindReader(); if (v.id !== 'paths') restoreMap(); } });
   VM.on('panel:close', () => { unbindReader(); restoreMap(); });
   VM.on('profile:open', () => unbindReader());

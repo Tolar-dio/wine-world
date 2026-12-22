@@ -234,10 +234,28 @@ function renderNav() {
   }
   layoutNav();
 }
-/* the nav row scrolls sideways when it overflows; a soft fade marks the hidden side */
+/* five entries fit a phone's tab bar and one desktop row; everything else lives behind More (modules/10_shell.js) */
+const NAV_MAIN = ['paths', 'academy', 'grapes', 'journal'];
+const NAV_MORE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="1"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="1"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1"/></svg>';
+function syncMore() {
+  const b = $('#nav-more');
+  if (b) b.setAttribute('aria-pressed', String(!!APP.view && !['about', 'guide'].includes(APP.view) && !NAV_MAIN.includes(APP.view)));
+  const p = $('.views button[data-view="paths"]');
+  if (p && APP.view === 'guide') p.setAttribute('aria-pressed', 'true');
+}
 function layoutNav() {
   const nav = $('.views');
   if (!nav) return;
+  for (const b of $$('button[data-view]', nav)) b.hidden = !NAV_MAIN.includes(b.dataset.view);
+  let more = $('#nav-more');
+  if (!more) {
+    more = document.createElement('button');
+    more.type = 'button'; more.id = 'nav-more';
+    more.innerHTML = `<span class="nav-ic" aria-hidden="true">${NAV_MORE}</span><span>More</span>`;
+    more.addEventListener('click', () => { if (APP.view === 'tools' && !$('#sheet').hidden) { closeSheet(); return; } APP._opts = {}; APP.nav('tools'); });
+  }
+  nav.appendChild(more);
+  syncMore();
   const upd = () => { nav.dataset.ovl = nav.scrollLeft > 2 ? '1' : '0'; nav.dataset.ovr = nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 2 ? '1' : '0'; };
   if (!nav._vmb) { nav._vmb = 1; nav.addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); }
   requestAnimationFrame(upd);
