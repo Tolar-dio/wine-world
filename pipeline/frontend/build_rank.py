@@ -41,7 +41,7 @@ def iou(a, b):
     return w * h / (area(a) + area(b) - w * h)
 
 
-def rank(index, sites, grapes=()):
+def rank(index, sites, grapes=(), regions=()):
     core = [dict(a, area=max(a.get("area") or 0, .02)) for a in index if not a.get("fine") and a.get("bbox")]
     by = {a["id"]: a for a in core}
     kids = defaultdict(list)
@@ -136,7 +136,33 @@ def rank(index, sites, grapes=()):
             st[p["id"]] = [12, 2]
     rank.pairs = sorted((lead[i], i) for i in dup)
     rank.soft = sorted(soft)
-    return {"dup": sorted(dup), "soft": sorted(soft), "box": sorted(box), "lab": lab, "site": st, "gone": sorted(gone)}
+    # regions: the parent leads (Bordeaux), its sub-regions (Libournais, Sauternais) follow from zoom 7. An appellation
+    # that shares a region's name lets the region carry it until region names end, at 8.8
+    box_of = {}
+    for f in regions:
+        xy = []
+        def walk(c):
+            if c and isinstance(c[0], (int, float)):
+                xy.append(c)
+            else:
+                for x in c or []:
+                    walk(x)
+        walk((f.get("geometry") or {}).get("coordinates"))
+        if xy:
+            box_of[f["properties"]["id"]] = (min(p[0] for p in xy), min(p[1] for p in xy), max(p[0] for p in xy), max(p[1] for p in xy))
+    reg = {}
+    size = lambda b: max(1e-6, (b[2] - b[0]) * (b[3] - b[1]))
+    for f in regions:
+        p = f["properties"]
+        a = box_of.get(p["id"])
+        sub = bool(a) and any(q["properties"]["country"] == p["country"] and (q["properties"].get("n") or 0) > (p.get("n") or 0) and q["properties"]["id"] in box_of
+                              and max(0, min(a[2], b[2]) - max(a[0], b[0])) * max(0, min(a[3], b[3]) - max(a[1], b[1])) > .8 * size(a)
+                              for q in regions for b in [box_of.get(q["properties"]["id"], (0, 0, 0, 0))])
+        reg[p["id"]] = 7 if sub else 4
+        for x in core:
+            if x["id"] in lab and p.get("lp") and x.get("lp") and fold(x["name"]) == fold(p["name"]) and abs(x["lp"][0] - p["lp"][0]) < 1.2 and abs(x["lp"][1] - p["lp"][1]) < 1.2 and lab[x["id"]][1] >= 9:
+                lab[x["id"]][0] = max(9, lab[x["id"]][0])
+    return {"reg": reg, "dup": sorted(dup), "soft": sorted(soft), "box": sorted(box), "lab": lab, "site": st, "gone": sorted(gone)}
 
 
 def write(site_dir):
@@ -146,7 +172,8 @@ def write(site_dir):
     g = json.loads((site_dir / "data" / "content" / "global" / "grapes.json").read_text(encoding="utf-8"))
     g = g if isinstance(g, list) else g.get("grapes") or list(g.values())
     grapes = {w for x in g for w in fold(x["name"]).split() if len(w) > 4} - NOT_GRAPES
-    r = rank(index, sites, grapes)
+    regions = json.loads((geo / "_regions.geojson").read_text(encoding="utf-8"))["features"]
+    r = rank(index, sites, grapes, regions)
     out, text = geo / "_rank.json", json.dumps(r, separators=(",", ":"), ensure_ascii=False)
     if not out.exists() or out.read_text(encoding="utf-8") != text:
         out.write_text(text, encoding="utf-8")

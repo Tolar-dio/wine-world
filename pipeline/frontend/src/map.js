@@ -618,13 +618,13 @@ function addRegions(fc) {
   rebuildSearch();
   if (!fc || !map) return;
   addSourceSafe('regions', { type: 'geojson', data: fc, promoteId: 'id', tolerance: 0.6 });
-  const pts = { type: 'FeatureCollection', features: D.regions.filter(r => Array.isArray(r.lp) && !sameName(r.name, r.lp, 1.2)).map(r => ({ type: 'Feature', properties: { id: r.id, lab: safeLabel(r.name, 'atlas-sc'), country: r.country }, geometry: { type: 'Point', coordinates: r.lp } })) };
+  const pts = { type: 'FeatureCollection', features: D.regions.filter(r => Array.isArray(r.lp)).map(r => ({ type: 'Feature', properties: { id: r.id, n: +r.n || 0, zi: (RANK.reg || {})[r.id] || 4, lab: safeLabel(r.name, 'atlas-sc'), country: r.country }, geometry: { type: 'Point', coordinates: r.lp } })) };
   addSourceSafe('reg-pts', { type: 'geojson', data: pts, promoteId: 'id' });
   const vis = S.layers.regions ? 'visible' : 'none';
   addLayerSafe({ id: 'reg-line', type: 'line', source: 'regions', minzoom: 3.6, maxzoom: 10, layout: { visibility: vis, 'line-join': 'round' }, paint: {
     'line-color': ['case', fs('hover'), TOK.highlight, TOK.text], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, ['case', fs('hover'), 1.8, 0.8], 8, ['case', fs('hover'), 2.2, 1.3]],
     'line-opacity': ['interpolate', ['linear'], ['zoom'], 3.6, 0, 4.4, 0.5, 8, 0.4, 9.6, 0], 'line-dasharray': [2, 1.5] } }, 'anchor-reg');
-  addLayerSafe({ id: 'reg-lab', type: 'symbol', source: 'reg-pts', minzoom: 3.8, maxzoom: 8.8, layout: {
+  addLayerSafe({ id: 'reg-lab', type: 'symbol', source: 'reg-pts', minzoom: 3.8, maxzoom: 8.8, filter: ['any', ['>=', ['zoom'], ['get', 'zi']], ['<', ['get', 'zi'], 5]], layout: { 'symbol-sort-key': ['-', ['*', 100, ['get', 'zi']], ['get', 'n']],
     visibility: S.layers.regions && S.layers.labels ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': F_SC,
     'text-size': ['interpolate', ['linear'], ['zoom'], 4, 12.5, 8, 16], 'text-letter-spacing': 0.14, 'text-max-width': 9, 'text-padding': 6, 'text-allow-overlap': false },
     paint: { 'text-color': ['case', fs('hover'), TOK.highlight, TOK.text], 'text-halo-color': TOK.halo, 'text-halo-width': 1.6, 'text-opacity': ['interpolate', ['linear'], ['zoom'], 3.8, 0, 4.4, 0.92, 8.2, 0.85, 8.8, 0] } }, 'anchor-top');

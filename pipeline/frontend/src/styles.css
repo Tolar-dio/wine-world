@@ -148,6 +148,9 @@
 
 [hidden] { display: none !important; }
 html, body { height: 100%; }
+/* an iPhone home-screen app reports its height without the notch strip, while drawing under it: add the strip back, or
+   the page stops that far above the bottom edge (fitHeight() in ui.js corrects it if iOS ever stops doing this) */
+@media (display-mode: standalone) { html { height: calc(100% + env(safe-area-inset-top, 0px)); } }
 body {
   background: var(--space);
   color: var(--text);

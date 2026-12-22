@@ -1421,7 +1421,18 @@ function bindChrome() {
   APP.on('mapmove', hint);
   return hint;
 }
+function fitHeight() {
+  if (!navigator.standalone) return;
+  const h = document.documentElement, full = innerWidth > innerHeight ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+  const off = () => h.getBoundingClientRect().height - full;
+  if (Math.abs(off()) <= 1) return;              /* right already: touching it would set off another resize */
+  if (off() < -90) h.style.height = '';          /* turned to portrait with the landscape height still on */
+  if (off() > 1 || (off() < -1 && off() > -90)) h.style.height = full + 'px';
+}
 function boot() {
+  fitHeight();
+  addEventListener('resize', fitHeight);
+  addEventListener('pageshow', fitHeight);
   try { history.scrollRestoration = 'manual'; } catch (e) { /* older browsers */ }
   readTokens();
   const hint = bindChrome();
