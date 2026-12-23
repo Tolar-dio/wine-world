@@ -431,8 +431,8 @@
     PURL.clear();
     onSession(null, 'SIGNED_OUT');
   }
-  /* off until supabase/delete_my_account.sql has been applied: without it the photos would go and the account stay */
-  const CAN_DELETE = false;
+  /* needs the database function in supabase/delete_my_account.sql (applied December 2026) */
+  const CAN_DELETE = true;
   /* the whole account: label photos first (storage does not cascade), then the user row, which takes every table with it */
   async function deleteAccount() {
     const uid = J.uid, c = await getClient();
@@ -446,7 +446,7 @@
         if (x.error) return { ok: false, error: 'The label photos could not be removed, so the account was left as it is.' };
       }
       const d = await sbq(c.rpc('delete_my_account'));
-      if (d.error) return { ok: false, error: 'The account could not be deleted. Try again in a moment.' };
+      if (d.error) return { ok: false, error: 'The account could not be deleted yet, though any label photos were already removed. Try again in a moment.' };
     } catch (e) { return { ok: false, error: 'Could not reach your account. Try again in a moment.' }; }
     await signOut();
     return { ok: true };

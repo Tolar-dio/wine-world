@@ -624,6 +624,10 @@ function addRegions(fc) {
   addLayerSafe({ id: 'reg-line', type: 'line', source: 'regions', minzoom: 3.6, maxzoom: 10, layout: { visibility: vis, 'line-join': 'round' }, paint: {
     'line-color': ['case', fs('hover'), TOK.highlight, TOK.text], 'line-width': ['interpolate', ['linear'], ['zoom'], 4, ['case', fs('hover'), 1.8, 0.8], 8, ['case', fs('hover'), 2.2, 1.3]],
     'line-opacity': ['interpolate', ['linear'], ['zoom'], 3.6, 0, 4.4, 0.5, 8, 0.4, 9.6, 0], 'line-dasharray': [2, 1.5] } }, 'anchor-reg');
+  const rf = ['==', ['get', 'id'], S.selRegion || '__none'];
+  addLayerSafe({ id: 'reg-sel-fill', type: 'fill', source: 'regions', filter: rf, paint: { 'fill-color': TOK.highlight, 'fill-antialias': false, 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 4, 0.16, 7, 0.1, 9.5, 0] } }, 'anchor-reg');
+  addLayerSafe({ id: 'reg-sel-halo', type: 'line', source: 'regions', filter: rf, layout: { 'line-join': 'round' }, paint: { 'line-color': TOK.halo, 'line-width': 4.5, 'line-blur': 2, 'line-opacity': 0.55 } }, 'anchor-sel');
+  addLayerSafe({ id: 'reg-sel', type: 'line', source: 'regions', filter: rf, layout: { 'line-join': 'round' }, paint: { 'line-color': TOK.highlight, 'line-width': ['interpolate', ['linear'], ['zoom'], 3, 1.4, 8, 2, 13, 2.4], 'line-opacity': ['interpolate', ['linear'], ['zoom'], 10, 0.95, 13, 0.55] } }, 'anchor-sel');
   addLayerSafe({ id: 'reg-lab', type: 'symbol', source: 'reg-pts', minzoom: 3.8, maxzoom: 8.8, filter: ['any', ['>=', ['zoom'], ['get', 'zi']], ['<', ['get', 'zi'], 5]], layout: { 'symbol-sort-key': ['-', ['*', 100, ['get', 'zi']], ['get', 'n']],
     visibility: S.layers.regions && S.layers.labels ? 'visible' : 'none', 'text-field': ['get', 'lab'], 'text-font': F_SC,
     'text-size': ['interpolate', ['linear'], ['zoom'], 4, 12.5, 8, 16], 'text-letter-spacing': 0.14, 'text-max-width': 9, 'text-padding': 6, 'text-allow-overlap': false },
@@ -911,13 +915,22 @@ function setHover(ref) {
   S.hover = ref;
   if (ref) stateSet(ref, { hover: true });
 }
+/* the open region: a thin gold edge over a trace of tint, drawn whatever the zoom and whether or not the region outlines are on.
+   It has layers of its own because the hover state it used to borrow is dropped at the first pointer move and fades out by z9.6. */
+function selectRegion(id) {
+  S.selRegion = id || null;
+  const f = ['==', ['get', 'id'], S.selRegion || '__none'];
+  for (const k of ['reg-sel-fill', 'reg-sel-halo', 'reg-sel']) if (map?.getLayer(k)) map.setFilter(k, f);
+}
 function setSel(id) {
+  if (S.selRegion) selectRegion(null);
   if (S.sel) stateSet(S.sel, { sel: false });
   S.sel = id ? { src: srcFor(id), id } : null;
   if (S.sel) stateSet(S.sel, { sel: true });
   updateSiteFilter();
 }
 function selectCountry(iso) {
+  if (S.selRegion) selectRegion(null);
   S.selCountry = iso;
   const f = ['==', ['get', 'iso2'], iso || '__none'];
   if (map?.getLayer('country-sel')) map.setFilter('country-sel', f);
@@ -992,6 +1005,7 @@ function repaintAll() {
   P('site-icon', 'text-color', t.text); P('site-icon', 'text-halo-color', t.halo);
   P('reg-lab', 'text-color', ['case', fs('hover'), t.highlight, t.text]); P('reg-lab', 'text-halo-color', t.halo);
   P('reg-line', 'line-color', ['case', fs('hover'), t.highlight, t.text]);
+  P('reg-sel', 'line-color', t.highlight); P('reg-sel-fill', 'fill-color', t.highlight); P('reg-sel-halo', 'line-color', t.halo);
   if (map.getLayer('clab')) for (const [k, v] of Object.entries(clabPaint())) P('clab', k, v);
   try { map.setSky(skySpec()); } catch (e) { /* older engine */ }
   _pal = null;

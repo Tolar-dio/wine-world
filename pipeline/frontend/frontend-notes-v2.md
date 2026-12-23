@@ -346,4 +346,4 @@ Screenshots:
 ## December 2026: pages, sharing, reading order
 - `build_pages.py` (run after `deploy_gh.py`) writes docs/wine/, docs/grape/, 404.html, sitemap.xml, robots.txt. The service worker leaves those paths alone. An unknown /wine/<id>/ redirects to /#<id>.
 - `modules/10_shell.js`: share button, jump bar over long profiles, folded method notes, today's place (data/daily/<month>.json from build_light.py).
-- Account deletion is written but off: apply supabase/delete_my_account.sql, then set CAN_DELETE in 20_journal.js.
+- Account deletion: foot of the Cellar when signed in; database function in supabase/delete_my_account.sql.
