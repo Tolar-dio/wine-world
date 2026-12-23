@@ -96,11 +96,13 @@
   };
   /* Crashes Safari cannot report: when iOS kills a tab for memory, no script runs. A marker is kept in storage
      while the page is open and visible and removed when it is hidden or closed; finding it at the next start means
-     the last visit ended while the page was open, the signature of a tab crash. It carries the last map view. */
+     the last visit ended while the page was open, the signature of a tab crash. It carries the last map view.
+     sessionStorage belongs to one tab and survives its reload after a crash, so a second open tab is no longer
+     mistaken for one. */
   const LIVE = 'vm:live';
-  const live = { get() { try { return JSON.parse(localStorage.getItem(LIVE) || 'null'); } catch (e) { return null; } },
-    set(v) { try { localStorage.setItem(LIVE, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
-    clear() { try { localStorage.removeItem(LIVE); } catch (e) { /* storage blocked */ } } };
+  const live = { get() { try { return JSON.parse(sessionStorage.getItem(LIVE) || 'null'); } catch (e) { return null; } },
+    set(v) { try { sessionStorage.setItem(LIVE, JSON.stringify(v)); } catch (e) { /* storage blocked */ } },
+    clear() { try { sessionStorage.removeItem(LIVE); } catch (e) { /* storage blocked */ } } };
   const prev = live.get();
   if (prev && prev.t && Date.now() - prev.t < 6 * 3600e3) {
     S.withScope(sc => {

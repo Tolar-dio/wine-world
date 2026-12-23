@@ -485,16 +485,13 @@ function appHTML(a, p, c, stack) {
   // where it sits: country, content region, then only the legally meaningful containers
   const W = whereLine(a, p, c, stack);
   out += `<p class="crumbs">${W.crumbs}</p>`;
-  out += alsoHTML(W.also);
   out += H.ledger([
     zone && { k: a.bq === 'official' ? 'Delimited area' : 'Mapped zone', v: zone.v, s: zone.s },
     vines && { k: 'Under vine', v: vines.v, s: vines.s },
     createdV && { k: 'Created', v: createdV },
     euV && { k: 'EU protected', v: euV }
   ]);
-  if (bq) out += `<p class="note"><b>${esc(bq[0])}.</b> ${esc(bq[1])}${a.src && SRC[a.src] ? ` Source: ${esc(SRC[a.src])}.` : ''}</p>`;
   out += H.styleChips(styles);
-  if (a.lp) out += H.latline(a.lp[0], a.lp[1]);
   out += slotHTML('top');
   // the written profile
   if (p && (p.summary || p.terroir)) {
@@ -528,6 +525,8 @@ function appHTML(a, p, c, stack) {
   const sites = [...(D.sitesByApp.get(a.id) || [])];
   for (const s of arr(c?.sites)) if (s.app === a.id && !sites.some(x => x.id === s.id)) sites.push({ ...s, lat: s.lat, lon: s.lon });
   if (sites.length) out += H.sec(`Sites · ${sites.length}`) + `<ul class="list">${sites.slice(0, 60).map(H.siteRow).join('')}</ul>`;
+  // the story comes first; how the line was drawn and what overlaps it are reference, so they sit down here
+  if (bq || W.also.length) out += H.sec('The boundary') + (bq ? `<p class="prose"><b>${esc(bq[0])}.</b> ${esc(bq[1])}</p>` : '') + alsoHTML(W.also) + (a.lp ? H.latline(a.lp[0], a.lp[1]) : '');
   const HIDE = new Set(['inao_app', 'inao_denom', 'inao_id', 'gid', 'fid', 'objectid', 'src_id', 'match']);
   const regKeys = Object.keys(reg).filter(k => !HIDE.has(k) && reg[k] != null && reg[k] !== '');
   if (regKeys.length) {
@@ -584,7 +583,8 @@ function whereLine(a, p, c, stack) {
   const reg = findR(rp?.region_id), sub = rp?.subregion_id !== rp?.region_id ? findR(rp?.subregion_id) : null;
   const names = new Set([a, ...chain].flatMap(x => [fold(x.name), ...arr(x.alt).map(fold)]));
   const regs = [reg, sub].filter(r => r && !names.has(fold(r.name)));
-  const line = [{ id: iso, name: countryName(iso) }, ...regs.map(r => ({ id: r.id, name: r.name })), ...chain];
+  /* a twin of a better-known boundary (Bordeaux supérieur on Bordeaux) is not a step on the way down */
+  const line = [{ id: iso, name: countryName(iso) }, ...regs.map(r => ({ id: r.id, name: r.name })), ...chain.filter(x => !RANK.off || !RANK.off.includes(x.id))];
   const crumbs = line.map(x => H.link(x.id, x.name)).join('<span class="gt">›</span>') + `<span class="gt">›</span><span class="here">${esc(a.name)}</span>`;
   // everything else that covers it: geometric ancestors outside the chain plus whatever was under the finger
   const inChain = new Set([a.id, ...chain.map(x => x.id)]);
@@ -623,41 +623,25 @@ function refineAlso(a, n) {
 function grapeProse(t) {
   const txt = Array.isArray(t) ? t.map(nameOf).join(', ') : String(t);
   if (!D.grapes.length) return H.prose(txt);
-  const names = [...D.grapeByName.keys()].filter(k => k.length > 3).sort((a, b) => b.length - a.length);
-  const html = prose(txt);
-  // link the first mention of each grape (walk text nodes only)
-  const box = document.createElement('div'); box.innerHTML = html;
-  const seen = new Set();
-  const walk = node => {
-    for (const ch of [...node.childNodes]) {
-      if (ch.nodeType === 3) {
-        let str = ch.nodeValue, f = fold(str);
-        let hit = null;
-        for (const k of names) { const i = (' ' + f + ' ').indexOf(' ' + k + ' '); if (i >= 0) { const g = D.grapeByName.get(k); if (!seen.has(g.id)) { hit = [k, g]; break; } } }
-        if (!hit) continue;
-        // map folded index back to raw string by scanning words
-        const words = str.split(/(\s+|[,;:()\/]+)/);
-        let acc = [], found = -1;
-        const kw = hit[0].split(' ');
-        for (let i = 0; i < words.length && found < 0; i++) {
-          const parts = []; let j = i;
-          while (j < words.length && parts.length < kw.length) { const fw = fold(words[j]); if (fw) parts.push(fw); else if (!/^\s+$/.test(words[j])) break; j++; }
-          if (parts.join(' ') === hit[0]) found = i, acc = [i, j];
-        }
-        if (found < 0) continue;
-        seen.add(hit[1].id);
-        const before = words.slice(0, acc[0]).join(''), mid = words.slice(acc[0], acc[1]).join(''), after = words.slice(acc[1]).join('');
-        const a = document.createElement('a'); a.href = '#grape-' + hit[1].id; a.textContent = mid;
-        const frag = document.createDocumentFragment();
-        frag.append(before, a, after);
-        const tail = frag.lastChild;
-        ch.replaceWith(frag);
-        if (tail && tail.nodeType === 3) walk({ childNodes: [tail] });
-      } else if (ch.nodeType === 1 && ch.tagName !== 'A') walk(ch);
+  // link the first mention of each grape: at every word, try the longest run of words that names one
+  const box = document.createElement('div'); box.innerHTML = prose(txt);
+  const seen = new Set(), tw = document.createTreeWalker(box, NodeFilter.SHOW_TEXT), nodes = [];
+  while (tw.nextNode()) nodes.push(tw.currentNode);
+  for (const nd of nodes) {
+    const str = nd.nodeValue, w = [...str.matchAll(/[\p{L}\p{N}'’]+/gu)], out = document.createDocumentFragment();
+    let at = 0;
+    for (let i = 0; i < w.length; i++) for (let n = Math.min(4, w.length - i); n > 0; n--) {
+      const a = w[i].index, b = w[i + n - 1].index + w[i + n - 1][0].length, run = str.slice(a, b);
+      if (run.length < 4 || /[,.;:()]/.test(run)) continue;
+      const g = D.grapeByName.get(fold(run));
+      if (!g || seen.has(g.id)) continue;
+      seen.add(g.id);
+      out.append(str.slice(at, a)); const l = document.createElement('a'); l.href = '#grape-' + g.id; l.textContent = run; out.append(l);
+      at = b; i += n - 1; break;
     }
-  };
-  walk(box);
-  return `<div class="prose">${box.innerHTML}</div>`;
+    if (at) { out.append(str.slice(at)); nd.replaceWith(out); }
+  }
+  return box.innerHTML;
 }
 function climHTML(cl, lp) {
   if (!cl || (cl.gst == null && cl.gdd == null && cl.elev == null)) return '';
@@ -1220,7 +1204,7 @@ function aboutHTML() {
   const srcs = arr(m.sources);
   out += H.sec('Sources and licences') + (srcs.length ? `<ul class="list">${srcs.map(s => `<li class="src" style="padding:8px 0">${s.url && /^https?:/.test(s.url) ? `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title || s.key)}</a>` : esc(s.title || s.key)}${s.licence ? `<br><span class="mono" style="font-size:12px">${esc(s.licence)}</span>` : ''}</li>`).join('')}</ul>` : `<ul class="list">${Object.values(SRC).map(s => `<li class="src" style="padding:8px 0">${esc(s)}</li>`).join('')}<li class="src" style="padding:8px 0">TerraClimate 1991–2020 normals; WorldClim 2.1 elevation; OpenStreetMap contributors (ODbL) for selected rivers and towns.</li></ul>`);
   if (typeof aboutV2HTML === 'function') out += aboutV2HTML();
-  out += H.sec('Privacy') + H.prose('Your bottles, notes and progress live in your own browser, and in your account only if you sign in; nobody else can see them. When something breaks, the site sends an error report to Sentry so it can be fixed: what went wrong, the page and map view, and your browser and operating system. It sends no IP address, account, email, cookies or anything you typed, and records no sessions.');
+  out += H.sec('Privacy') + H.prose('Your bottles, notes and progress live in your own browser, and in your account only if you sign in; nobody else can see them. You can export everything from the foot of the Cellar. When something breaks, the site sends an error report to Sentry so it can be fixed: what went wrong, the page and map view, and your browser and operating system. It sends no IP address, account, email, cookies or anything you typed, and records no sessions.');
   out += slotHTML('end');
   out += `<p class="src" style="margin-top:18px">Type: IM Fell English, digitised by Igino Marini from the Fell types; Literata; IBM Plex Mono. Map engine: MapLibre GL JS.</p>`;
   return out;

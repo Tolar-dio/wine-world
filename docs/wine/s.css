@@ -1,0 +1,23 @@
+@import url("https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&display=swap");
+:root{--bg:#fbfaf7;--bg2:#f1efe8;--ink:#1c2030;--mut:#5d6577;--rule:rgba(28,32,48,.18);--ac:#8e1f3b;--on:#fbfaf7;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#151a28;--bg2:#1d2332;--ink:#ebe6dc;--mut:#9aa1b2;--rule:rgba(235,230,220,.18);--ac:#e58a9c;--on:#151a28}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.62 Literata,Georgia,serif;-webkit-text-size-adjust:100%}
+a{color:var(--ac);text-underline-offset:3px;text-decoration-thickness:1px}
+.top{display:flex;align-items:center;gap:18px;padding:max(12px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) 12px max(18px,env(safe-area-inset-left));border-bottom:1px solid var(--rule)}
+.top .b{font:italic 26px/1 "IM Fell English",Georgia,serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.top a:not(.b){font:17px "IM Fell English SC",Georgia,serif;text-decoration:none;color:var(--mut);padding:8px 0}
+main{max-width:700px;margin:0 auto;padding:26px 18px 60px}
+.crumb{font-size:14.5px;color:var(--mut);margin:0 0 18px}.crumb a{text-decoration:none}
+.eye{font:17px "IM Fell English SC",Georgia,serif;color:var(--mut);margin:0}
+h1{font:italic 400 clamp(38px,9vw,56px)/1.05 "IM Fell English",Georgia,serif;margin:2px 0 12px;text-wrap:balance}
+h2{font:400 21px "IM Fell English SC",Georgia,serif;margin:36px 0 8px;padding-top:14px;border-top:1px solid var(--rule)}
+.lede{font:italic 22px/1.35 "IM Fell English",Georgia,serif;margin:0 0 18px;text-wrap:pretty}
+.go{display:inline-block;background:var(--ac);color:var(--on);text-decoration:none;padding:12px 20px;border-radius:3px;font-weight:600;margin:6px 0 20px}
+dl{display:flex;flex-wrap:wrap;border-top:1px solid var(--rule);margin:20px 0}
+dl div{flex:1 1 150px;padding:9px 14px 9px 0;border-bottom:1px solid var(--rule)}dt{font:15px "IM Fell English SC",Georgia,serif;color:var(--mut)}dd{margin:0}
+figure{margin:18px 0}figure img{display:block;width:100%;height:auto;border-radius:3px;background:var(--bg2)}figcaption{font-size:13.5px;color:var(--mut);margin-top:6px}
+.shape{background:var(--bg2);border-radius:3px;padding:16px;margin:18px 0}.shape svg{display:block;width:100%;max-height:300px}
+.note{border-left:2px solid var(--ac);padding:2px 0 2px 16px;margin:24px 0;font-style:italic}
+.links{list-style:none;padding:0;margin:8px 0;columns:2;column-gap:26px}.links li{break-inside:avoid;padding:3px 0}
+@media(max-width:480px){.links{columns:1}.top{gap:14px}}
+footer{max-width:700px;margin:0 auto;padding:18px;border-top:1px solid var(--rule);font-size:14.5px;color:var(--mut)}

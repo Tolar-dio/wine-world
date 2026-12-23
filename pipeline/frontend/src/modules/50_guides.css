@@ -1,7 +1,6 @@
 /* modules/50_guides.css: Paths */
 .gd-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 #sheet-body[data-view="paths"] .gd-cards:not(.gd-start), #sheet-body[data-view="guide"] .gd-cards { grid-template-columns: 1fr; }
-@media (min-width: 900px) { #sheet-body[data-view="paths"] .gd-cards:not(.gd-start) { grid-template-columns: 1fr 1fr; } }
 .gd-card { display: flex; gap: 12px; align-items: stretch; text-decoration: none; color: var(--text); border: 1px solid var(--rule-strong); border-radius: 2px; background: var(--panel); min-height: 92px; overflow: hidden; }
 .gd-card:hover { border-color: var(--accent); }
 .gd-card:focus-visible { outline: 2px solid var(--highlight); outline-offset: 2px; }

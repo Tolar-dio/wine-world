@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://vitismundi.app/sitemap.xml

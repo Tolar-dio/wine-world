@@ -28,7 +28,8 @@
     el.querySelector('[data-cmp="add"]')?.addEventListener('click', () => { picks.push(e.id); savePicks(); VM.toast(`${e.name} added to Compare (${picks.length} of ${MAX})`); el.querySelector('[data-cmp="add"]').remove(); });
   }, { id: 'somm-compare', slot: 'hero', order: 55 });
 
-  VM.panel.addSection(['appellation', 'site', 'region', 'country'], async (el, e) => {
+  /* appellations have the fuller Climate twins section (45_twins.js) */
+  VM.panel.addSection(['site', 'region', 'country'], async (el, e) => {
     const res = await SM.twins(e.id, { k: 5 });
     if (!res.list.length) return false;
     el.innerHTML = twinsHTML(res, { compact: true });

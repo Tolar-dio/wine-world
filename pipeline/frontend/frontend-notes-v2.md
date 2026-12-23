@@ -342,3 +342,8 @@ Screenshots:
   before adding one: the key is visible in the page.
 - The service worker caps data at 400 entries and tiles at 2,500 by count, not size; the biggest data files are
   4 to 5 MB.
+
+## December 2026: pages, sharing, reading order
+- `build_pages.py` (run after `deploy_gh.py`) writes docs/wine/, docs/grape/, 404.html, sitemap.xml, robots.txt. The service worker leaves those paths alone. An unknown /wine/<id>/ redirects to /#<id>.
+- `modules/10_shell.js`: share button, jump bar over long profiles, folded method notes, today's place (data/daily/<month>.json from build_light.py).
+- Account deletion is written but off: apply supabase/delete_my_account.sql, then set CAN_DELETE in 20_journal.js.

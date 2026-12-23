@@ -110,3 +110,37 @@
 .skel { display: grid; gap: 14px; }
 .skel i { height: 13px; border-radius: 3px; background: linear-gradient(100deg, transparent 40%, color-mix(in srgb, var(--panel) 70%, transparent) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat, var(--panel-2); animation: shim 1.4s linear infinite; }
 .skel i:nth-child(1) { width: 34%; } .skel i:nth-child(2) { width: 68%; height: 32px; } .skel i:nth-child(3) { margin-top: 10px; } .skel i:nth-child(5) { width: 80%; }
+
+/* hero actions in one row */
+[data-sec="somm-compare"], [data-sec="vm-share"] { display: inline-block; margin: 0 8px 0 0 !important; vertical-align: top; }
+[data-sec="somm-compare"][hidden], [data-sec="vm-share"][hidden] { display: none; }
+[data-share] { display: inline-flex; align-items: center; gap: 6px; }
+
+/* jump bar */
+#jump { flex: none; display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; padding: 0 10px; border-bottom: 1px solid var(--rule); background: var(--panel); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+#jump[hidden] { display: none; }
+#jump::-webkit-scrollbar { display: none; }
+#jump button { flex: none; padding: 10px 9px 9px; font-family: var(--f-sc); font-size: 14.5px; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; }
+#jump button[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
+#jump button:last-child { margin-right: 24px; }
+
+details.how { margin-top: 12px; }
+details.how > summary { cursor: pointer; font-family: var(--f-sc); font-size: 14px; color: var(--muted); list-style-position: inside; padding: 5px 0; }
+details.how > .src { margin-top: 4px; }
+
+/* today's place */
+.daily { display: flex; align-items: center; gap: 6px; padding: 8px !important; }
+.dy-a { flex: 1; min-width: 0; display: flex; gap: 12px; align-items: center; color: var(--text); text-decoration: none; }
+.dy-a img { width: 74px; height: 74px; object-fit: cover; border-radius: 2px; flex: none; background: var(--panel-2); }
+.dy-a span { min-width: 0; display: grid; }
+.dy-a small { font-family: var(--f-sc); font-size: 13.5px; color: var(--muted); }
+.dy-a b { font: italic 400 23px/1.1 var(--f-display); }
+.dy-a i { font-style: normal; font-size: 13.5px; line-height: 1.35; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-top: 2px; }
+.daily .icon-btn { align-self: start; }
+
+/* room to breathe: slots are display:contents and lists reset their margins, so the gaps are set on the pieces */
+#sheet-body > ul.chips { margin-top: 16px; }
+#sheet-body > .gd-cards, #sheet-body > .vm-view > .gd-cards { margin-top: 16px; }
+[data-sec="somm-compare"], [data-sec="vm-share"] { margin: 14px 8px 0 0 !important; }
+#sheet-body .tagline { margin-bottom: 14px; }
+#sheet-body[data-view="paths"] .gd-cards:not(.gd-start) { grid-template-columns: 1fr; }

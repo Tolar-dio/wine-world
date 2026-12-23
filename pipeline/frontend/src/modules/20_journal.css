@@ -283,3 +283,7 @@ a.jr-hb-l:hover { color: var(--accent); }
   .jr-2col { grid-template-columns: minmax(0, 1fr); }
   .jr-ph-prev { width: 70px; height: 94px; }
 }
+
+.jr-del { margin-top: 18px; border-top: 1px solid var(--rule); padding-top: 10px; }
+.jr-del > summary { cursor: pointer; color: var(--muted); font-size: 14.5px; padding: 6px 0; }
+.jr-del > p { font-size: 14.5px; line-height: 1.5; }

@@ -431,6 +431,26 @@
     PURL.clear();
     onSession(null, 'SIGNED_OUT');
   }
+  /* off until supabase/delete_my_account.sql has been applied: without it the photos would go and the account stay */
+  const CAN_DELETE = false;
+  /* the whole account: label photos first (storage does not cascade), then the user row, which takes every table with it */
+  async function deleteAccount() {
+    const uid = J.uid, c = await getClient();
+    if (!uid || !c) return { ok: false, error: 'You are not signed in.' };
+    try {
+      for (let i = 0; i < 100; i++) {
+        const l = await sbq(c.storage.from('labels').list(uid, { limit: 100 }));
+        if (l.error) return { ok: false, error: 'Could not reach your account. Nothing was deleted; try again in a moment.' };
+        if (!l.data || !l.data.length) break;
+        const x = await sbq(c.storage.from('labels').remove(l.data.map(f => `${uid}/${f.name}`)));
+        if (x.error) return { ok: false, error: 'The label photos could not be removed, so the account was left as it is.' };
+      }
+      const d = await sbq(c.rpc('delete_my_account'));
+      if (d.error) return { ok: false, error: 'The account could not be deleted. Try again in a moment.' };
+    } catch (e) { return { ok: false, error: 'Could not reach your account. Try again in a moment.' }; }
+    await signOut();
+    return { ok: true };
+  }
   async function bootAuth() {
     let url;
     try { url = new URL(location.href); } catch (e) { url = null; }
@@ -1297,6 +1317,7 @@
       ${VM.h.sec('Your data')}
       <div class="btn-row"><button type="button" class="btn small ghost" data-act="export-json">Export JSON</button><button type="button" class="btn small ghost" data-act="export-csv">Export CSV</button><label class="btn small ghost jr-file">Import JSON<input type="file" accept="application/json,.json" class="sr" data-act="import"></label></div>
       <p class="src">${HAS_LAYERS ? 'Your bottles and places are pins on the map; switch them in <a href="#layers">Layers</a>. ' : ''}${J.mode === 'cloud' ? 'Stored in your Vitis Mundi account (Supabase, private to you) with a copy on this device for offline use.' : 'Stored in this browser. Clearing site data erases it, so export now and then, or sign in.'} Exports include notes and lists; label photos stay in ${J.mode === 'cloud' ? 'your account' : 'this browser'}.</p>
+      ${CAN_DELETE && J.mode === 'cloud' ? `<details class="jr-del"><summary>Delete my account</summary><p>This erases your bottles, notes, lists, photos and study progress everywhere. It cannot be undone, so export first if you want a copy.</p><p class="jr-err" role="alert" hidden></p><button type="button" class="btn small solid" data-act="delete-account">Delete everything</button></details>` : ''}
     </div>`;
   }
   function mainHTML(tab) {
@@ -1840,6 +1861,13 @@
       else if (act === 'signin-cancel') { V.signinOpen = false; V.authErr = null; rerenderAcct(el); }
       else if (act === 'signin-again') { V.sentTo = null; V.signinOpen = true; rerenderAcct(el); }
       else if (act === 'signout') { a.disabled = true; await signOut(); toast('Signed out. The journal on this device is back to the one kept in this browser.'); }
+      else if (act === 'delete-account') {
+        if (a.dataset.sure !== '1') { a.dataset.sure = '1'; a.textContent = 'Tap again to delete for good'; setTimeout(() => { if (a.isConnected && !a.disabled) { delete a.dataset.sure; a.textContent = 'Delete everything'; } }, 6000); return; }
+        a.disabled = true; a.textContent = 'Deleting…';
+        const res = await deleteAccount();
+        if (res.ok) toast('Your account and everything in it is gone.');
+        else { const e = a.parentElement.querySelector('.jr-err'); e.textContent = res.error; e.hidden = false; a.disabled = false; delete a.dataset.sure; a.textContent = 'Delete everything'; }
+      }
       else if (act === 'upload') { a.disabled = true; await uploadLocal(); }
       else if (act === 'offer-later') { V.offerLater = true; rerender(); }
       else if (act === 'export-json') download(`vitis-mundi-journal-${today()}.json`, 'application/json', JSON.stringify(exportData(), null, 1));

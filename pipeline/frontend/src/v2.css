@@ -309,7 +309,7 @@
 
 /* phones: every link and small control is at least 24 px tall */
 @media (max-width: 720px) {
-  .crumbs a, .crumbs button, .ph-cap a, .src a, .term .see a, .note a, .vt-src, .dr-twin a { display: inline-block; padding: 3px 0; line-height: 1.25; }
+  .crumbs a, .crumbs button, .ph-cap a, .term .see a, .vt-src { display: inline-block; padding: 3px 0; line-height: 1.25; }
   .crumbs { line-height: 1.75; }
   .legend-toggle { min-height: 32px; padding: 4px 8px; }
   .attrib a, .attr-more { display: inline-block; padding: 4px 0; }

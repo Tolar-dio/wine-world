@@ -45,7 +45,37 @@ def spread(rec):
     return t, r
 
 
+def daily(site: Path):
+    """data/daily/<month>.json: a place for each day of the year, one with a photograph and a story, spread over countries"""
+    import hashlib
+    from collections import defaultdict
+    pool = defaultdict(list)
+    for f in sorted((site / "data" / "content").glob("[a-z][a-z].json")):
+        c = json.loads(f.read_text(encoding="utf-8"))
+        pf = site / "data" / "photos" / f.name
+        ph = json.loads(pf.read_text(encoding="utf-8")) if pf.exists() else {}
+        for i, p in c["profiles"].items():
+            note = (p.get("nerd_note") or "").replace("*", "")
+            if ph.get(i) and 60 <= len(note) <= 420:
+                pool[f.stem].append({"id": i, "n": p["name"], "cn": c["country"]["name"], "img": ph[i][0].get("thumb_small") or ph[i][0]["thumb"], "t": note})
+    h = lambda x: hashlib.sha1(x["id"].encode()).hexdigest()
+    for v in pool.values():
+        v.sort(key=h)
+    total = sum(map(len, pool.values()))
+    if total < 100:
+        return 0
+    # each country's places at even steps through the year, big countries more often
+    seq = sorted((((k + .5) / len(v), iso, x) for iso, v in pool.items() for k, x in enumerate(v)), key=lambda q: (q[0], h(q[2])))
+    seq = [x for _, _, x in seq]
+    k = 0
+    for m, n in enumerate((31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31), 1):
+        put(site / "data" / "daily" / f"{m}.json", dump([seq[int((k + d) * len(seq) / 366) % len(seq)] if len(seq) >= 366 else seq[(k + d) % len(seq)] for d in range(n)]))
+        k += n
+    return total
+
+
 def write(site: Path, glyphs):
+    print("places with a photograph and a story:", daily(site))
     for stack, ranges in glyphs.items():
         for rng, b64 in ranges.items():
             put(site / "fonts" / "g" / f"{stack}-{rng.split('-')[0]}.txt", b64)

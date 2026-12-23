@@ -29,9 +29,9 @@ ROOT = Path(os.environ.get("VITIS_ROOT", "/home/claude/winesite"))
 DIST = ROOT / "dist-gh"
 SITE = ROOT / "site"
 DOCS = Path(os.environ.get("VITIS_DOCS", "/home/claude/wine-world/docs"))
-KEEP = {"CNAME"}
+KEEP = {"CNAME", "404.html", "robots.txt", "sitemap.xml", "icons/share.jpg"}
 # built outside this tree (depth packs: pipeline/DEPTH3D.md; the academy: pipeline/ACADEMY.md); never delete them on deploy
-KEEP_PREFIX = ("data/depth/", "academy/")
+KEEP_PREFIX = ("data/depth/", "academy/", "wine/", "grape/")   # wine/ and grape/: build_pages.py
 GH_LIMIT = 100 * 1024 * 1024      # GitHub rejects files over 100 MB
 GH_WARN = 50 * 1024 * 1024
 
