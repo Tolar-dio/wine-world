@@ -16,7 +16,7 @@
     ]],
     ['Learn', [
       ['paths', 'Paths', 'Guided tours, a stop at a time'],
-      ['academy', 'Academy', 'The sommelier course'],
+      ['academy', 'Academy', 'Stories to read, and a sommelier course'],
       ['study', 'Study', 'Map quizzes, flashcards, tasting trainer'],
       ['timeline', 'Timeline', 'Nine thousand years of wine']
     ]],
