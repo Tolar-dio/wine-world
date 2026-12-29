@@ -104,9 +104,9 @@ The region also has a history of international varieties: Jean Leon planted Cabe
 
 The 2020 reform split Cava in two: *Cava de Guarda*, with at least 9 months on lees, and *Cava de Guarda Superior*, which includes Reserva (18 months), Gran Reserva (30 months) and Paraje Calificado (36 months), and from the 2025 harvest must be organic. It also introduced zones and subzones: Comtats de Barcelona (with Valls d'Anoia-Foix, Serra de Mar, Conca del Gaià, Serra de Prades and Pla de Ponent), Valle del Ebro (Alto Ebro and Altiplano de Cariñena), Viñedos de Almendralejo and Levante (Requena). At the top, *Cava de Paraje Calificado* requires a single estate, vines over 10 years old, yields up to 8,000 kg/ha, hand harvesting, estate vinification, vintage dating and 36 months on lees: 15 wines from eight producers in 2026.
 
-Despite these reforms, some of the best growers left. Raventós i Blanc departed in 2012 to create its Conca del Riu Anoia label. Gramona, Recaredo, Llopart, Torelló, Nadal, Sabaté i Coca and others had launched Corpinnat as a collective brand inside Cava, then left the DO in 2019 to sell organic, hand-harvested, estate-made Penedès sparkling wine under that name alone. By 2026 Corpinnat had 21 members selling about three million bottles a year.""",
+Despite these reforms, some of the best growers left. Raventós i Blanc departed in 2012 to create its Conca del Riu Anoia label. Gramona, Recaredo, Llopart, Torelló, Nadal, Sabaté i Coca and others had launched Corpinnat as a collective brand inside Cava, then left the DO in 2019 to sell organic, hand-harvested, estate-made Penedès sparkling wine under that name alone. Juvé & Camps followed in April 2026, nearly doubling Corpinnat's volume, and by October it had 24 members.""",
   "Mostly the Penedès's limestone and clay soils and Mediterranean climate; also Requena's high plateau and Almendralejo's warm plains.",
-  ["Codorníu", "Freixenet", "Juvé & Camps", "Sumarroca", "Pere Ventura", "Alta Alella", "Vins El Cep", "Carles Andreu", "Castell d'Age", "Llopart (now Corpinnat)", "Gramona (now Corpinnat)", "Recaredo (now Corpinnat)"],
+  ["Codorníu", "Freixenet", "Juvé & Camps (now Corpinnat)", "Sumarroca", "Pere Ventura", "Alta Alella", "Vins El Cep", "Carles Andreu", "Castell d'Age", "Llopart (now Corpinnat)", "Gramona (now Corpinnat)", "Recaredo (now Corpinnat)"],
   "The Cavas de Paraje Calificado of 2026: Alta Alella's Vallcirera, Carles Andreu's Celdoni, Codorníu's La Fideuera, La Pleta and El Tros Nou, Ferrer Wines' Can Sala, Juvé & Camps's La Capella, Pere Ventura's Can Bas, Sumarroca's Cols, Peretes and Rosendo, and Vins El Cep's Can Prats.",
   contains=["Comtats de Barcelona", "Valle del Ebro", "Viñedos de Almendralejo", "Levante"]),
  app("Cataluña / Catalunya", ["Cataluña / Catalunya", "Catalunya", "Cataluña", "DO Catalunya"], "DO", C, "1999", 35467, ["red", "white", "rose", "sweet", "sparkling"], "red",
@@ -196,8 +196,8 @@ sites = [
   "Descendants of the Codorníu family, the Raventós of Raventós i Blanc farm the Can Codorníu estate in Sant Sadurní. In 2012 Pepe Raventós left Cava and created the Conca del Riu Anoia label for organic, single-estate sparkling wine.",
   cls="Sparkling house", producers=["Raventós i Blanc"]),
  site("Juvé & Camps", "house", "Cava", 41.4246, 1.7919,
-  "A family house in Sant Sadurní since 1921, whose La Capella vineyard, the Cava de Paraje Calificado with the longest ageing (over 150 months), comes from Xarel·lo vines around a chapel in Espiells.",
-  cls="Cava house (1921)", producers=["Juvé & Camps"]),
+  "A family house in Sant Sadurní since 1921, which left the Cava DO for Corpinnat in 2026. Its La Capella, aged over 150 months, comes from Xarel·lo vines around a chapel in Espiells.",
+  cls="Sparkling house (1921), Corpinnat since 2026", producers=["Juvé & Camps"]),
  site("Familia Torres, Pacs del Penedès", "house", "Penedès", 41.3496, 1.6661,
   "Torres was founded in Vilafranca in 1870 by Jaume Torres. Miguel A. Torres's Gran Coronas Black Label 1970, the wine now called Mas La Plana, won the Cabernet class of the 1979 Gault-Millau Wine Olympiad in Paris. The family runs estates across Spain and Chile and leads climate-change research in Catalonia.",
   cls="Bodega (1870)", producers=["Familia Torres"]),
